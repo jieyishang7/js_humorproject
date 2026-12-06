@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { IconBadge, type IconName } from "./Icon";
+import { Pigeon } from "./Pigeon";
 
 const ICONS: IconName[] = ["park", "cafe", "museum", "book", "food"];
 const FILLS = ["#D3EBAE", "#BDE7F3", "#C5CDF2", "#EBB4EA", "#F7DE90"];
@@ -34,10 +35,11 @@ export function PendingOverlay({ steps }: { steps: string[] }) {
   return (
     <div className="b-pending" role="status" aria-live="polite">
       <div className="b-pending-card">
+        <Pigeon size={96} className="b-pip-bird b-pip-busy" />
         <div className="b-pending-faces" aria-hidden="true">
           {ICONS.map((icon, i) => (
             <span key={icon} style={{ animationDelay: `${i * 0.12}s` }}>
-              <IconBadge name={icon} bg={FILLS[i]} size={52} />
+              <IconBadge name={icon} bg={FILLS[i]} size={40} />
             </span>
           ))}
         </div>
@@ -45,7 +47,7 @@ export function PendingOverlay({ steps }: { steps: string[] }) {
         <div className="b-progress" aria-hidden="true">
           <span style={{ width: `${progress}%` }} />
         </div>
-        <p className="b-pending-hint">{progress}% · usually 10–20 seconds</p>
+        <p className="b-pending-hint">Pip is scouting the city · {progress}% · usually 10–20 seconds</p>
       </div>
     </div>
   );

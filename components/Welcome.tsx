@@ -1,4 +1,5 @@
 import { IconBadge } from "./Icon";
+import { Pigeon } from "./Pigeon";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 
 /** Signed-out landing (home and /login): the story, sign-in, and what you get. */
@@ -25,7 +26,13 @@ export function Welcome({ error }: { error?: string }) {
               picks three different places: a park, a café, a museum, a late-night bite.
             </p>
           </div>
-          <span className="b-sticker b-sticker-static">For the indecisive &amp; the curious</span>
+          <div className="b-welcome-foot">
+            <span className="b-sticker b-sticker-static">For the indecisive &amp; the curious</span>
+            <div className="b-pip">
+              <span className="b-pip-bubble">Leave it to me. I know every corner of this city.</span>
+              <Pigeon size={130} className="b-pip-bird" />
+            </div>
+          </div>
         </section>
 
         <div className="b-welcome-side">
