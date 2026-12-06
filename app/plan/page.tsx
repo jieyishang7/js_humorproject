@@ -44,7 +44,7 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
         <div className="b-list-layout">
           {items.length === 0 ? (
             <div className="b-empty">
-              <IconBadge name={showBeen ? "pin" : "heart"} bg="#D3EBAE" size={72} />
+              <IconBadge name={showBeen ? "pin" : "heart"} bg="#E3F3A0" size={72} />
               <p>{showBeen ? "Nothing ticked off yet. Go explore!" : "Nothing saved yet. Tap ＋ Want to go on a pick you like."}</p>
               <Link href="/lounge" className="b-btn b-btn-dark">
                 Find places

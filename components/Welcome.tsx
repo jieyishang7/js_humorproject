@@ -9,11 +9,11 @@ export function Welcome({ error }: { error?: string }) {
       <div className="b-panel b-welcome">
         <section className="b-welcome-hero">
           <div className="b-welcome-faces" aria-hidden="true">
-            <IconBadge name="park" bg="#D3EBAE" size={60} />
-            <IconBadge name="museum" bg="#C5CDF2" size={60} />
-            <IconBadge name="cafe" bg="#BDE7F3" size={60} />
-            <IconBadge name="book" bg="#EBB4EA" size={60} />
-            <IconBadge name="food" bg="#F6C9AE" size={60} />
+            <IconBadge name="park" bg="#D6F0E0" size={60} />
+            <IconBadge name="museum" bg="#D3E6F6" size={60} />
+            <IconBadge name="cafe" bg="#F9E7A6" size={60} />
+            <IconBadge name="book" bg="#F7D4E3" size={60} />
+            <IconBadge name="food" bg="#E3F3A0" size={60} />
           </div>
           <div>
             <h1>
@@ -46,19 +46,19 @@ export function Welcome({ error }: { error?: string }) {
             <GoogleSignInButton />
             <p className="b-fine">We only use your name, email and the details you choose to share.</p>
           </section>
-          <div className="b-benefit" style={{ background: "#D3EBAE" }}>
+          <div className="b-benefit" style={{ background: "#E3F3A0" }}>
             <IconBadge name="sparkles" size={44} />
             <p>
               <strong>3 picks for any mood</strong> with photos, how long it takes to get there and the best time to go
             </p>
           </div>
-          <div className="b-benefit" style={{ background: "#EBB4EA" }}>
+          <div className="b-benefit" style={{ background: "#F7D4E3" }}>
             <IconBadge name="dice" size={44} />
             <p>
               <strong>Not feeling it?</strong> Swap one pick, or get 3 new ones. ♥ the good ones so others find them too
             </p>
           </div>
-          <div className="b-benefit" style={{ background: "#BDE7F3" }}>
+          <div className="b-benefit" style={{ background: "#D3E6F6" }}>
             <IconBadge name="route" size={44} />
             <p>
               <strong>Save &amp; plan.</strong> Keep a list, and let the AI turn picks into an evening with stops in order

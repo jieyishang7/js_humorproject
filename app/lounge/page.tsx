@@ -68,7 +68,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
         <ol className="b-mini-stops">
           {latestPlan.stops.slice(0, 3).map((stop, i) => (
             <li key={i}>
-              <span style={{ color: ["#D3EBAE", "#EBB4EA", "#F7DE90"][i] }}>{stop.time}</span>
+              <span style={{ color: ["#E3F3A0", "#F7D4E3", "#F9E7A6"][i] }}>{stop.time}</span>
               {stop.name}
             </li>
           ))}

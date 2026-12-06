@@ -65,7 +65,7 @@ export default async function ResultsPage({
 
         {spots.length === 0 ? (
           <div className="b-empty">
-            <IconBadge name="sparkles" bg="#EBB4EA" size={72} />
+            <IconBadge name="sparkles" bg="#E5CCF4" size={72} />
             <p>The AI is still thinking. Refresh in a moment.</p>
           </div>
         ) : (

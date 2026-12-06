@@ -4,20 +4,20 @@ import { PendingOverlay } from "@/components/PendingOverlay";
 import { createSpotRequest } from "./actions";
 
 const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] = [
-  { label: "Tired", icon: "moon", fill: "#EBB4EA", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
-  { label: "Chill", icon: "cafe", fill: "#BDE7F3", mood: "Chill and slow, nothing planned, just wander a bit" },
-  { label: "Happy", icon: "sun", fill: "#F7DE90", mood: "In a great mood: something fun and a little special" },
-  { label: "Curious", icon: "compass", fill: "#C5CDF2", mood: "Curious: show me a part of NYC I haven't seen" },
-  { label: "Social", icon: "users", fill: "#D3EBAE", mood: "Feeling social: somewhere fun to go with friends" },
+  { label: "Tired", icon: "moon", fill: "#E5CCF4", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
+  { label: "Chill", icon: "cafe", fill: "#D3E6F6", mood: "Chill and slow, nothing planned, just wander a bit" },
+  { label: "Happy", icon: "sun", fill: "#F9E7A6", mood: "In a great mood: something fun and a little special" },
+  { label: "Curious", icon: "compass", fill: "#E3F3A0", mood: "Curious: show me a part of NYC I haven't seen" },
+  { label: "Social", icon: "users", fill: "#F7D4E3", mood: "Feeling social: somewhere fun to go with friends" },
 ];
 
 const TILES: { group: string; label: string; icon: IconName; bg: string; ink: string; mood: string }[] = [
-  { group: "EXPLORE", label: "Hidden museums", icon: "museum", bg: "#C5CDF2", ink: "#2E3A78", mood: "Small, lesser-known museums or galleries worth the trip" },
-  { group: "WITH PEOPLE", label: "Cheap first date", icon: "heart", bg: "#EBB4EA", ink: "#6E2A6C", mood: "Cheap first date" },
-  { group: "EAT & DRINK", label: "Late-night food", icon: "food", bg: "#F7DE90", ink: "#6E5410", mood: "Late-night food after a deadline" },
-  { group: "WEATHER", label: "Rainy day", icon: "umbrella", bg: "#BDE7F3", ink: "#1F5A6E", mood: "Rainy day: cozy indoor places, under $15" },
-  { group: "UNWIND", label: "Read somewhere cozy", icon: "book", bg: "#D3EBAE", ink: "#3C5A14", mood: "A cozy spot to read for a few hours" },
-  { group: "WITH PEOPLE", label: "Show my parents around", icon: "users", bg: "#F6C9AE", ink: "#7A3E1E", mood: "Show my parents around" },
+  { group: "EXPLORE", label: "Hidden museums", icon: "museum", bg: "#E3F3A0", ink: "#4A5A12", mood: "Small, lesser-known museums or galleries worth the trip" },
+  { group: "WITH PEOPLE", label: "Cheap first date", icon: "heart", bg: "#F7D4E3", ink: "#7A2E50", mood: "Cheap first date" },
+  { group: "EAT & DRINK", label: "Late-night food", icon: "food", bg: "#F9E7A6", ink: "#6E5410", mood: "Late-night food after a deadline" },
+  { group: "WEATHER", label: "Rainy day", icon: "umbrella", bg: "#D3E6F6", ink: "#25507A", mood: "Rainy day: cozy indoor places, under $15" },
+  { group: "UNWIND", label: "Read somewhere cozy", icon: "book", bg: "#D6F0E0", ink: "#24603E", mood: "A cozy spot to read for a few hours" },
+  { group: "WITH PEOPLE", label: "Show my parents around", icon: "users", bg: "#E5CCF4", ink: "#5A3E70", mood: "Show my parents around" },
 ];
 
 /**
@@ -77,7 +77,7 @@ export function MoodHome({
             <IconBadge name="park" size={96} />
           </span>
           <span>
-            <span className="b-tile-group" style={{ color: "#6E2A6C" }}>UNWIND</span>
+            <span className="b-tile-group" style={{ color: "#5A3E70" }}>UNWIND</span>
             <span className="b-tile-hero-title">Clear my head</span>
             <span className="b-tile-hero-sub">A river walk, a slow café, a quiet museum.</span>
           </span>

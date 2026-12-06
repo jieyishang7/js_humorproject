@@ -88,5 +88,5 @@ export function iconForType(type: string | undefined): IconName {
   return "pin";
 }
 
-/** Pastel tile colors (orchid, periwinkle, aqua, butter, pistachio, peach). */
-export const PASTELS = ["#EBB4EA", "#C5CDF2", "#BDE7F3", "#F7DE90", "#D3EBAE", "#F6C9AE"];
+/** Pastel tile colors (lilac, lime, pink, butter, sky, mint). */
+export const PASTELS = ["#E5CCF4", "#E3F3A0", "#F7D4E3", "#F9E7A6", "#D3E6F6", "#D6F0E0"];

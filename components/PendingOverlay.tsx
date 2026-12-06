@@ -6,7 +6,7 @@ import { IconBadge, type IconName } from "./Icon";
 import { Pigeon } from "./Pigeon";
 
 const ICONS: IconName[] = ["park", "cafe", "museum", "book", "food"];
-const FILLS = ["#D3EBAE", "#BDE7F3", "#C5CDF2", "#EBB4EA", "#F7DE90"];
+const FILLS = ["#E3F3A0", "#D3E6F6", "#E5CCF4", "#F7D4E3", "#F9E7A6"];
 
 /**
  * Put inside a <form>: while its server action runs, bouncing place icons take
