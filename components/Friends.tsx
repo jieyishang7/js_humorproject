@@ -40,8 +40,11 @@ const line = { stroke: INK, strokeWidth: 2.2, strokeLinejoin: "round" as const, 
 const FRIENDS = {
   park: (
     <>
-      <rect x="28" y="40" width="8" height="16" rx="2" fill="#B7814A" {...line} />
-      <path d="M32 9c7 0 11 4 12 8 6 1 9 6 8 11-1 6-6 9-11 9H23c-5 0-10-3-11-9-1-5 2-10 8-11 1-4 5-8 12-8Z" fill="#8FD18F" {...line} />
+      <rect x="27" y="34" width="10" height="21" rx="3" fill="#B7814A" {...line} />
+      <path d="M17 39A10 10 0 0 1 13 22 13 13 0 0 1 32 9 13 13 0 0 1 51 22 10 10 0 0 1 47 39Q32 44 17 39Z" fill="#8FD18F" {...line} />
+      <path d="M20 19q3-4 7-5" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+      <circle cx="45" cy="30" r="2.6" fill="#E4572E" />
+      <circle cx="19" cy="31" r="2.2" fill="#E4572E" />
       <Face x={32} y={25} />
     </>
   ),

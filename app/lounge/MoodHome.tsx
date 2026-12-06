@@ -14,7 +14,7 @@ const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] 
 const TILES: { group: string; label: string; icon: IconName; bg: string; ink: string; mood: string }[] = [
   { group: "EXPLORE", label: "Hidden museums", icon: "museum", bg: "#E3F3A0", ink: "#4A5A12", mood: "Small, lesser-known museums or galleries worth the trip" },
   { group: "WITH PEOPLE", label: "Cheap first date", icon: "heart", bg: "#F7D4E3", ink: "#7A2E50", mood: "Cheap first date" },
-  { group: "EAT & DRINK", label: "Late-night food", icon: "food", bg: "#F9E7A6", ink: "#6E5410", mood: "Late-night food after a deadline" },
+  { group: "EAT & DRINK", label: "Late-night food", icon: "pizza", bg: "#F9E7A6", ink: "#6E5410", mood: "Late-night food after a deadline" },
   { group: "WEATHER", label: "Rainy day", icon: "umbrella", bg: "#D3E6F6", ink: "#25507A", mood: "Rainy day: cozy indoor places, under $15" },
   { group: "UNWIND", label: "Read somewhere cozy", icon: "book", bg: "#D6F0E0", ink: "#24603E", mood: "A cozy spot to read for a few hours" },
   { group: "WITH PEOPLE", label: "Show my parents around", icon: "users", bg: "#E5CCF4", ink: "#5A3E70", mood: "Show my parents around" },

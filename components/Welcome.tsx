@@ -14,6 +14,8 @@ export function Welcome({ error }: { error?: string }) {
             <IconBadge name="cafe" bg="#F9E7A6" size={60} />
             <IconBadge name="book" bg="#F7D4E3" size={60} />
             <IconBadge name="food" bg="#E3F3A0" size={60} />
+            <IconBadge name="pizza" bg="#F9E7A6" size={60} />
+            <IconBadge name="hotdog" bg="#E5CCF4" size={60} />
           </div>
           <div>
             <h1>
