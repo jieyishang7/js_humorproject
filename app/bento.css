@@ -1488,7 +1488,7 @@ button.b-tile:hover svg {
   .b-stop {
     grid-template-columns: 80px minmax(0, 1fr);
   }
-  .b-stop > svg {
+  .b-stop > .b-badge {
     display: none;
   }
   .b-stop-actions {
@@ -1499,5 +1499,214 @@ button.b-tile:hover svg {
   .b-travel {
     margin-left: 38px;
     padding-left: 30px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   v2 · soft pastel outline look (Dec 6): gradient backdrop, thin ink
+   outlines, white round icon badges instead of food mascots.
+   ------------------------------------------------------------------ */
+:root {
+  --b-line: 1.5px solid var(--b-ink);
+  --b-lilac: #ebb4ea;
+  --b-lime: #d3ebae;
+  --b-pink: #ebb4ea;
+  --b-butter: #f7de90;
+  --b-sky: #bde7f3;
+  --b-mint: #d3ebae;
+  --b-peri: #c5cdf2;
+}
+body {
+  background: linear-gradient(135deg, #ece6f8 0%, #dde9f6 45%, #e3f2ec 100%) fixed;
+}
+.b-panel {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+.b-nav {
+  border: var(--b-line);
+}
+.b-logo-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--b-ink);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.b-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--b-ink);
+  flex-shrink: 0;
+}
+.b-h1 {
+  font-weight: 600;
+}
+.b-h2 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* feelings: white outline cards with a colored bar */
+.b-feelings {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.b-feelings-q {
+  font-size: 22px;
+}
+.b-feelings-row {
+  gap: 10px;
+}
+.b-feeling {
+  flex-direction: row;
+  width: auto;
+  gap: 12px;
+  padding: 12px 18px 12px 14px;
+  background: #fff;
+  border: var(--b-line);
+  border-radius: 18px;
+  font-size: 17px;
+  text-align: left;
+}
+.b-feeling small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--b-muted);
+}
+.b-feeling-bar {
+  width: 8px;
+  height: 34px;
+  border-radius: 99px;
+  border: var(--b-line);
+}
+.b-feeling:hover {
+  background: #fafafa;
+}
+
+/* tiles */
+.b-tile {
+  border: var(--b-line);
+  border-radius: 24px;
+  min-height: 170px;
+}
+.b-tile-hero {
+  border: var(--b-line);
+  background: var(--b-lilac);
+}
+.b-tile-hero-sub {
+  color: #4f2a4e;
+}
+.b-tile-gray {
+  background: #fff;
+}
+.b-tile-label {
+  display: block;
+  margin-top: 2px;
+}
+.b-sticker {
+  border: var(--b-line);
+}
+.b-search {
+  border: var(--b-line);
+  background: #fff;
+}
+.b-style {
+  background: #fff;
+  border: 1.5px dashed #b9b9c2;
+}
+.b-chip span {
+  border: 1.5px solid #e2e2e6;
+  background: #fff;
+}
+.b-chip input:checked + span,
+.b-pill-line,
+.b-btn-outline,
+.b-swap {
+  border-width: 1.5px;
+}
+
+/* cards */
+.b-spot,
+.b-make-plan,
+.b-recent-item,
+.b-plan-card,
+.b-how-step,
+.b-stop,
+.b-surprise,
+.b-benefit,
+.b-empty {
+  border: var(--b-line);
+  border-radius: 24px;
+}
+.b-spot-photo {
+  border-radius: 16px;
+  border: var(--b-line);
+}
+.b-why {
+  border: 1.5px solid rgba(21, 21, 21, 0.12);
+}
+.b-spot .like-btn {
+  border-width: 1.5px;
+}
+.b-list-card {
+  background: #fff;
+  border: var(--b-line);
+  border-radius: 24px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+}
+.b-list-photo {
+  order: 2;
+  border-radius: 18px;
+}
+.b-list-body {
+  padding: 8px 4px 8px 10px;
+}
+.b-surprise {
+  background: var(--b-peri);
+}
+.b-empty {
+  background: #fff;
+}
+.b-stop-time {
+  border: var(--b-line);
+}
+.b-not-feeling,
+.b-glance,
+.b-signin {
+  border-radius: 24px;
+}
+.b-welcome-hero {
+  border: var(--b-line);
+  border-radius: 28px;
+}
+.b-welcome-faces .b-badge {
+  border: var(--b-line);
+}
+.b-pending-card {
+  border: var(--b-line);
+}
+.b-pending-faces .b-badge {
+  border: var(--b-line);
+}
+.b-notice {
+  border: var(--b-line);
+}
+@media (max-width: 640px) {
+  .b-list-card {
+    grid-template-columns: 1fr;
+  }
+  .b-list-photo {
+    order: 0;
+  }
+  .b-feeling {
+    flex: 1 1 140px;
   }
 }

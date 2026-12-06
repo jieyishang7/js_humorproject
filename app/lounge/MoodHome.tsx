@@ -1,23 +1,23 @@
 import Link from "next/link";
-import { FoodFace, type Expression } from "@/components/FoodFace";
+import { IconBadge, type IconName } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
 import { createSpotRequest } from "./actions";
 
-const FEELINGS: { label: string; face: Expression; fill: string; mood: string }[] = [
-  { label: "Tired", face: "sleepy", fill: "#E5CCF4", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
-  { label: "Chill", face: "calm", fill: "#D3E6F6", mood: "Chill and slow, nothing planned, just wander a bit" },
-  { label: "Happy", face: "happy", fill: "#E3F3A0", mood: "In a great mood: something fun and a little special" },
-  { label: "Curious", face: "wow", fill: "#F9E7A6", mood: "Curious: show me a part of NYC I haven't seen" },
-  { label: "Social", face: "cheeky", fill: "#F7D4E3", mood: "Feeling social: somewhere fun to go with friends" },
+const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] = [
+  { label: "Tired", icon: "moon", fill: "#EBB4EA", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
+  { label: "Chill", icon: "cafe", fill: "#BDE7F3", mood: "Chill and slow, nothing planned, just wander a bit" },
+  { label: "Happy", icon: "sun", fill: "#F7DE90", mood: "In a great mood: something fun and a little special" },
+  { label: "Curious", icon: "compass", fill: "#C5CDF2", mood: "Curious: show me a part of NYC I haven't seen" },
+  { label: "Social", icon: "users", fill: "#D3EBAE", mood: "Feeling social: somewhere fun to go with friends" },
 ];
 
-const TILES: { group: string; label: string; face: Expression; bg: string; ink: string; mood: string }[] = [
-  { group: "EXPLORE", label: "Hidden museums", face: "wow", bg: "#E3F3A0", ink: "#4A5A12", mood: "Small, lesser-known museums or galleries worth the trip" },
-  { group: "WITH PEOPLE", label: "Cheap first date", face: "cheeky", bg: "#F7D4E3", ink: "#7A2E50", mood: "Cheap first date" },
-  { group: "EAT & DRINK", label: "Late-night food", face: "happy", bg: "#F9E7A6", ink: "#6E5410", mood: "Late-night food after a deadline" },
-  { group: "WEATHER", label: "Rainy day", face: "calm", bg: "#D3E6F6", ink: "#25507A", mood: "Rainy day: cozy indoor places, under $15" },
-  { group: "UNWIND", label: "Read somewhere cozy", face: "sleepy", bg: "#D6F0E0", ink: "#24603E", mood: "A cozy spot to read for a few hours" },
-  { group: "WITH PEOPLE", label: "Show my parents around", face: "happy", bg: "#E5CCF4", ink: "#5A3E70", mood: "Show my parents around" },
+const TILES: { group: string; label: string; icon: IconName; bg: string; ink: string; mood: string }[] = [
+  { group: "EXPLORE", label: "Hidden museums", icon: "museum", bg: "#C5CDF2", ink: "#2E3A78", mood: "Small, lesser-known museums or galleries worth the trip" },
+  { group: "WITH PEOPLE", label: "Cheap first date", icon: "heart", bg: "#EBB4EA", ink: "#6E2A6C", mood: "Cheap first date" },
+  { group: "EAT & DRINK", label: "Late-night food", icon: "food", bg: "#F7DE90", ink: "#6E5410", mood: "Late-night food after a deadline" },
+  { group: "WEATHER", label: "Rainy day", icon: "umbrella", bg: "#BDE7F3", ink: "#1F5A6E", mood: "Rainy day: cozy indoor places, under $15" },
+  { group: "UNWIND", label: "Read somewhere cozy", icon: "book", bg: "#D3EBAE", ink: "#3C5A14", mood: "A cozy spot to read for a few hours" },
+  { group: "WITH PEOPLE", label: "Show my parents around", icon: "users", bg: "#F6C9AE", ink: "#7A3E1E", mood: "Show my parents around" },
 ];
 
 /**
@@ -57,8 +57,11 @@ export function MoodHome({
         <div className="b-feelings-row">
           {FEELINGS.map((f) => (
             <button key={f.label} type="submit" name="mood" value={f.mood} className="b-feeling">
-              <FoodFace expression={f.face} fill={f.fill} size={52} />
-              {f.label}
+              <span className="b-feeling-bar" style={{ background: f.fill }} aria-hidden="true" />
+              <span>
+                <small>Feeling</small>
+                {f.label}
+              </span>
             </button>
           ))}
         </div>
@@ -71,10 +74,10 @@ export function MoodHome({
             <span className="b-round-arrow" aria-hidden="true">→</span>
           </span>
           <span className="b-tile-hero-face">
-            <FoodFace expression="calm" fill="#FFFFFF" size={110} />
+            <IconBadge name="park" size={96} />
           </span>
           <span>
-            <span className="b-tile-group" style={{ color: "#5A3E70" }}>UNWIND</span>
+            <span className="b-tile-group" style={{ color: "#6E2A6C" }}>UNWIND</span>
             <span className="b-tile-hero-title">Clear my head</span>
             <span className="b-tile-hero-sub">A river walk, a slow café, a quiet museum.</span>
           </span>
@@ -82,13 +85,13 @@ export function MoodHome({
 
         {TILES.map((t) => (
           <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile" style={{ background: t.bg }}>
-            <span className="b-tile-head">
+            <IconBadge name={t.icon} size={48} />
+            <span>
               <span className="b-tile-group" style={{ color: t.ink }}>
                 {t.group}
               </span>
-              <FoodFace expression={t.face} fill="#FFFFFF" size={46} />
+              <span className="b-tile-label">{t.label}</span>
             </span>
-            <span className="b-tile-label">{t.label}</span>
           </button>
         ))}
 

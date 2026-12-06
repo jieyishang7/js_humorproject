@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FoodFace, PASTELS } from "@/components/FoodFace";
+import { IconBadge, PASTELS } from "@/components/Icon";
 import { getEveningPlans } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
 
@@ -31,12 +31,12 @@ export default async function PlansPage() {
         {plans.length === 0 ? (
           <div className="b-how">
             {[
-              { face: "happy" as const, title: "1. Pick a mood", text: "Tap a tile on Discover, like “Clear my head”." },
-              { face: "wow" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose Tonight, Saturday or Sunday." },
-              { face: "calm" as const, title: "3. Just go", text: "Stops in order, with times and the walk in between. Swap any stop." },
+              { icon: "sun" as const, title: "1. Pick a mood", text: "Tap a tile on Discover, like “Clear my head”." },
+              { icon: "route" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose Tonight, Saturday or Sunday." },
+              { icon: "walk" as const, title: "3. Just go", text: "Stops in order, with times and the walk in between. Swap any stop." },
             ].map((step, i) => (
               <div key={step.title} className="b-how-step" style={{ background: PASTELS[i] }}>
-                <FoodFace expression={step.face} fill="#FFFFFF" size={64} />
+                <IconBadge name={step.icon} size={56} />
                 <h2>{step.title}</h2>
                 <p>{step.text}</p>
               </div>

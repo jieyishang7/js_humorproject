@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { FoodFace } from "@/components/FoodFace";
+import { IconBadge } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
 import { SpotCard } from "@/components/SpotCard";
 import { getCaptions, getSavedIds, getSpotRequest, parseSpot } from "@/lib/captions";
@@ -65,7 +65,7 @@ export default async function ResultsPage({
 
         {spots.length === 0 ? (
           <div className="b-empty">
-            <FoodFace expression="sleepy" fill="#E5CCF4" size={80} />
+            <IconBadge name="sparkles" bg="#EBB4EA" size={72} />
             <p>The AI is still thinking. Refresh in a moment.</p>
           </div>
         ) : (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { deleteEveningPlan, replan, swapPlanStop } from "@/app/lounge/actions";
-import { FoodFace, PASTELS, faceForType } from "@/components/FoodFace";
+import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { PendingOverlay, SubmitButton } from "@/components/PendingOverlay";
 import { getEveningPlan, mapsLink } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
@@ -64,7 +64,7 @@ export default async function EveningPlanPage({
                     <strong>{stop.time}</strong>
                     <span>Stop {i + 1}</span>
                   </div>
-                  <FoodFace expression={faceForType(stop.type, i)} fill="#FFFFFF" size={56} />
+                  <IconBadge name={iconForType(stop.type)} size={52} />
                   <div className="b-stop-body">
                     <span className="b-pill b-pill-white">{stop.type}</span>
                     <h2>

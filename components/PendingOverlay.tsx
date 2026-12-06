@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { FoodFace, type Expression } from "./FoodFace";
+import { IconBadge, type IconName } from "./Icon";
 
-const FACES: Expression[] = ["happy", "calm", "wow", "sleepy", "cheeky"];
-const FILLS = ["#E3F3A0", "#D3E6F6", "#F9E7A6", "#E5CCF4", "#F7D4E3"];
+const ICONS: IconName[] = ["park", "cafe", "museum", "book", "food"];
+const FILLS = ["#D3EBAE", "#BDE7F3", "#C5CDF2", "#EBB4EA", "#F7DE90"];
 
 /**
- * Put inside a <form>: while its server action runs, the food friends take
+ * Put inside a <form>: while its server action runs, bouncing place icons take
  * over the screen with a progress bar, so waiting for the AI feels short.
  */
 export function PendingOverlay({ steps }: { steps: string[] }) {
@@ -35,9 +35,9 @@ export function PendingOverlay({ steps }: { steps: string[] }) {
     <div className="b-pending" role="status" aria-live="polite">
       <div className="b-pending-card">
         <div className="b-pending-faces" aria-hidden="true">
-          {FACES.map((face, i) => (
-            <span key={face} style={{ animationDelay: `${i * 0.12}s` }}>
-              <FoodFace expression={face} fill={FILLS[i]} size={56} />
+          {ICONS.map((icon, i) => (
+            <span key={icon} style={{ animationDelay: `${i * 0.12}s` }}>
+              <IconBadge name={icon} bg={FILLS[i]} size={52} />
             </span>
           ))}
         </div>

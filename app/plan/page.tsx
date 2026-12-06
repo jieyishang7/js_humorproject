@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FoodFace, PASTELS, faceForType } from "@/components/FoodFace";
+import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { PlanButton } from "@/components/PlanButton";
 import { VisitedButton } from "@/components/VisitedButton";
 import { getPlan, mapsLink, parseSpot } from "@/lib/captions";
@@ -44,7 +44,7 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
         <div className="b-list-layout">
           {items.length === 0 ? (
             <div className="b-empty">
-              <FoodFace expression={showBeen ? "sleepy" : "happy"} fill="#E3F3A0" size={80} />
+              <IconBadge name={showBeen ? "pin" : "heart"} bg="#D3EBAE" size={72} />
               <p>{showBeen ? "Nothing ticked off yet. Go explore!" : "Nothing saved yet. Tap ＋ Want to go on a pick you like."}</p>
               <Link href="/lounge" className="b-btn b-btn-dark">
                 Find places
@@ -54,15 +54,14 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
             <ul className="b-list">
               {items.map((item, i) => {
                 const spot = parseSpot(item.content);
-                const face = faceForType(spot?.type, i);
                 return (
-                  <li key={item.caption_id} className="b-list-card" style={{ background: PASTELS[i % PASTELS.length] }}>
-                    <div className="b-list-photo">
+                  <li key={item.caption_id} className="b-list-card">
+                    <div className="b-list-photo" style={{ background: PASTELS[i % PASTELS.length] }}>
                       {item.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={item.image.url} alt={item.image.label} loading="lazy" referrerPolicy="no-referrer" />
                       ) : (
-                        <FoodFace expression={face} fill="#FFFFFF" size={64} />
+                        <IconBadge name={iconForType(spot?.type)} size={60} />
                       )}
                       {spot?.type && <span className="b-pill b-pill-white">{spot.type}</span>}
                     </div>
@@ -102,7 +101,7 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
           )}
 
           <aside className="b-surprise">
-            <FoodFace expression="wow" fill="#FFFFFF" size={72} />
+            <IconBadge name="dice" size={60} />
             <h2>Free this weekend?</h2>
             {surpriseSpot ? (
               <>

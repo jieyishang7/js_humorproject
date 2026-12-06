@@ -1,6 +1,6 @@
 import { mapsLink, parseSpot, type Caption } from "@/lib/captions";
 import { swapSpot } from "@/app/lounge/actions";
-import { FoodFace, PASTELS, faceForType } from "./FoodFace";
+import { IconBadge, PASTELS, iconForType } from "./Icon";
 import { PlanButton } from "./PlanButton";
 import { PendingOverlay, SubmitButton } from "./PendingOverlay";
 import { SpotImageButton } from "./SpotImageButton";
@@ -37,7 +37,7 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
       </article>
     );
   }
-  const face = faceForType(spot.type, index);
+  const icon = iconForType(spot.type);
   const pill = highlightLabel(caption, spot.kind, spot.highlight);
 
   return (
@@ -48,7 +48,7 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
           <img src={caption.image.url} alt={caption.image.label} loading="lazy" referrerPolicy="no-referrer" />
         ) : (
           <div className="b-spot-photo-empty">
-            <FoodFace expression={face} fill="#FFFFFF" size={84} />
+            <IconBadge name={icon} size={72} />
             {signedIn && caption.request_id !== null && <SpotImageButton captionId={caption.id} />}
           </div>
         )}
@@ -70,9 +70,7 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
 
       <div className="b-spot-body">
         <div className="b-spot-title">
-          <span className="b-spot-face">
-            <FoodFace expression={face} fill="#FFFFFF" size={40} />
-          </span>
+          <IconBadge name={icon} size={44} className="b-spot-face" />
           <div>
             <h3>
               {spot.name}

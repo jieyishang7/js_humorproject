@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { displayName, getCurrentUser, initials } from "@/lib/profile";
-import { FoodFace } from "./FoodFace";
+import { Icon } from "./Icon";
 import { NavLinks } from "./NavLinks";
 
 export async function SiteHeader() {
@@ -17,7 +17,7 @@ export async function SiteHeader() {
     <header className="b-header">
       <div className="b-header-inner">
         <Link href={user ? "/lounge" : "/"} className="b-logo" aria-label="Spot Finder NYC home">
-          <FoodFace expression="happy" fill="#E3F3A0" size={40} />
+          <span className="b-logo-mark"><Icon name="pin" size={22} /></span>
           <span>Spot Finder</span>
         </Link>
 

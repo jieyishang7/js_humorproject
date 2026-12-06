@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FoodFace } from "@/components/FoodFace";
+import { IconBadge, PASTELS } from "@/components/Icon";
 import { SpotCard } from "@/components/SpotCard";
 import { getCaptions, getEveningPlans, getMyRequests, getPlan, getSavedIds, getSpotRequests, parseSpot } from "@/lib/captions";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
@@ -68,7 +68,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
         <ol className="b-mini-stops">
           {latestPlan.stops.slice(0, 3).map((stop, i) => (
             <li key={i}>
-              <span style={{ color: ["#E3F3A0", "#F7D4E3", "#F9E7A6"][i] }}>{stop.time}</span>
+              <span style={{ color: ["#D3EBAE", "#EBB4EA", "#F7DE90"][i] }}>{stop.time}</span>
               {stop.name}
             </li>
           ))}
@@ -128,8 +128,8 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
                 const name = first ? parseSpot(first.content)?.name : null;
                 return (
                   <li key={request.id}>
-                    <Link href={`/lounge/r/${request.id}`} className="b-recent-item" style={{ background: ["#E5CCF4", "#E3F3A0", "#F7D4E3", "#F9E7A6", "#D3E6F6", "#D6F0E0"][i % 6] }}>
-                      <FoodFace expression={(["calm", "happy", "wow", "cheeky", "sleepy"] as const)[i % 5]} fill="#FFFFFF" size={36} />
+                    <Link href={`/lounge/r/${request.id}`} className="b-recent-item" style={{ background: PASTELS[i % PASTELS.length] }}>
+                      <IconBadge name="pin" size={40} />
                       <span>
                         <strong>“{request.mood}”</strong>
                         {name && <span>{name} and more</span>}
