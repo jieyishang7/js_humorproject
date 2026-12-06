@@ -4,15 +4,26 @@ import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { togglePlan } from "@/app/lounge/actions";
 
-/** "Add to my plan" toggle for a recommended spot. */
-export function PlanButton({ captionId, saved, signedIn }: { captionId: number; saved: boolean; signedIn: boolean }) {
+/** "Want to go" toggle: saves a recommended spot to My list. */
+export function PlanButton({
+  captionId,
+  saved,
+  signedIn,
+  removable = false,
+}: {
+  captionId: number;
+  saved: boolean;
+  signedIn: boolean;
+  /** On My list: show "Remove" instead of "On my list". */
+  removable?: boolean;
+}) {
   const [, startTransition] = useTransition();
   const [isSaved, setOptimistic] = useOptimistic(saved, (_current, next: boolean) => next);
 
   if (!signedIn) {
     return (
-      <Link href="/login" className="plan-btn">
-        ＋ Add to my plan
+      <Link href="/login" className="b-btn b-btn-dark b-btn-sm">
+        ＋ Want to go
       </Link>
     );
   }
@@ -20,7 +31,7 @@ export function PlanButton({ captionId, saved, signedIn }: { captionId: number; 
   return (
     <button
       type="button"
-      className="plan-btn"
+      className={`b-btn b-btn-sm plan-btn ${removable ? "b-btn-outline" : "b-btn-dark"}`}
       data-active={isSaved}
       aria-pressed={isSaved}
       onClick={() =>
@@ -30,7 +41,7 @@ export function PlanButton({ captionId, saved, signedIn }: { captionId: number; 
         })
       }
     >
-      {isSaved ? "✓ In my plan" : "＋ Add to my plan"}
+      {isSaved ? (removable ? "Remove" : "✓ On my list") : "＋ Want to go"}
     </button>
   );
 }

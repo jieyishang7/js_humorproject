@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { runChain, saveChainLogs } from "@/lib/chain";
 import { findDishPhoto, findPlacePhoto } from "@/lib/photos";
@@ -114,59 +115,92 @@ function geminiKey(): string {
 /* Spot Finder NYC: mood in, AI place recommendations out, members vote. */
 /* ------------------------------------------------------------------ */
 
-type Spot = { name: string; area: string; why: string; price?: string };
+type Spot = import("@/lib/captions").Spot;
 
-type About = { current_area: string | null; favorite_spot: string | null } | null;
+type About = { current_area: string | null; favorite_spot: string | null; style?: string[] } | null;
 
-function spotPrompt(mood: string, count: number, avoid: string[], about: About = null) {
+/** Extra fields every answer must carry. Added to the last chain step (and the fallback prompt). */
+function formatNote(count: number, avoidTypes: string[] = []) {
+  return [
+    `FORMAT (required): reply with JSON only, an array of exactly ${count} object(s) with keys`,
+    '"name" (real place name), "area" (neighborhood),',
+    '"why" (one warm sentence, max 25 words, written to the student: why it fits their mood),',
+    '"price" (one of "Free", "$", "$$", "$$$"),',
+    '"type" (1-2 words, e.g. Cafe, Park, Museum, Bookstore, Restaurant, Bar, Market, Viewpoint, Gallery, Activity),',
+    '"travel" (travel time from Columbia University at 116th St, e.g. "15 min · 1 train" or "8 min walk"),',
+    '"best" (best time to go, max 4 words, e.g. "Weekday mornings"),',
+    '"kind" ("food" if the main reason to go is eating or drinking, otherwise "see"),',
+    '"highlight" (2-6 words: the one dish or drink to order when kind is food, or the one thing not to miss when kind is see).',
+    count > 1 ? "Every place must be a DIFFERENT type (for example a park, a cafe and a museum), not three of the same kind." : "",
+    avoidTypes.length ? `Prefer a type different from: ${avoidTypes.join(", ")}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function spotPrompt(mood: string, count: number, avoid: string[], about: About = null, avoidTypes: string[] = []) {
   return [
     "You recommend real places in New York City to Columbia University students.",
     "Many are new to the city, live near Morningside Heights, travel by subway and are on a student budget.",
     `A student says what they're in the mood for: "${mood}".`,
-    about?.current_area && about.current_area !== "Not in NYC right now"
-      ? `They are based in ${about.current_area}; prefer places that are easy to reach from there.`
-      : "",
-    about?.favorite_spot ? `Their favorite hangout is ${about.favorite_spot}, so they may like places with a similar feel.` : "",
-    `Recommend ${count} specific, real, currently operating places (cafes, parks, museums, bookstores, food spots, viewpoints, etc.) that fit.`,
+    aboutText(about),
+    `Recommend ${count} specific, real, currently operating places (cafes, parks, museums, bookstores, food spots, viewpoints, activities, etc.) that fit.`,
     "Mix well-known and lesser-known picks, and spread them across neighborhoods when it makes sense.",
     avoid.length ? `Do not repeat any of these: ${avoid.join("; ")}.` : "",
-    'Reply with JSON only: an array of objects with keys "name" (place name), "area" (neighborhood),',
-    '"why" (one punchy sentence, max 25 words, on why it fits this mood) and "price" (one of "Free", "$", "$$", "$$$").',
-  ].join(" ");
+    formatNote(count, avoidTypes),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function short(value: unknown, max: number) {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined;
 }
 
 function parseSpots(text: string): Spot[] {
   try {
     const data = JSON.parse(text.replace(/^```(?:json)?|```$/g, "").trim());
-    const list = Array.isArray(data) ? data : [data];
+    const list = Array.isArray(data) ? data : Array.isArray(data?.spots) ? data.spots : [data];
     return list
-      .filter((s) => s && typeof s.name === "string" && typeof s.why === "string")
-      .map((s) => ({
+      .filter((s: Record<string, unknown>) => s && typeof s.name === "string" && typeof s.why === "string")
+      .map((s: Record<string, unknown>) => ({
         name: String(s.name).slice(0, 80),
         area: String(s.area ?? "").slice(0, 60),
         why: String(s.why).slice(0, 220),
-        price: typeof s.price === "string" ? s.price.slice(0, 6) : undefined,
+        price: short(s.price, 6),
+        type: short(s.type, 24),
+        travel: short(s.travel, 40),
+        best: short(s.best, 40),
+        highlight: short(s.highlight, 60),
+        kind: s.kind === "food" || s.kind === "see" ? s.kind : undefined,
       }));
   } catch {
     return [];
   }
 }
 
+const STYLE_TEXT: Record<string, string> = {
+  quiet: "prefers quiet, calm places",
+  lively: "likes lively places with energy",
+  indoor: "prefers indoor places",
+  outdoor: "likes being outdoors",
+  cheap: "is on a tight budget (free or $ when possible)",
+  splurge: "is happy to splurge a little",
+};
+
 function aboutText(about: About) {
+  const style = (about?.style ?? []).map((s) => STYLE_TEXT[s]).filter(Boolean);
   return [
     about?.current_area && about.current_area !== "Not in NYC right now"
       ? `They are based in ${about.current_area}; prefer places that are easy to reach from there.`
       : "",
     about?.favorite_spot ? `Their favorite hangout is ${about.favorite_spot}, so they may like places with a similar feel.` : "",
+    style.length ? `Their style: ${style.join("; ")}.` : "",
   ]
     .filter(Boolean)
     .join(" ");
 }
 
-/**
- * Runs a prompt chain from the database (chosen by the prompt chain mix, or by
- * slug) and returns the parsed spots plus the logs to save as LLM responses.
- */
 async function recommendSpots(
   supabase: Awaited<ReturnType<typeof createClient>>,
   mood: string,
@@ -174,6 +208,7 @@ async function recommendSpots(
   avoid: string[],
   about: About = null,
   slug?: string,
+  avoidTypes: string[] = [],
 ) {
   const apiKey = geminiKey();
   const result = await runChain(
@@ -183,41 +218,56 @@ async function recommendSpots(
     {
       slug,
       vars: { mood, count: String(count), avoid: avoid.length ? avoid.join("; ") : "none", about: aboutText(about) },
-      fallbackPrompt: spotPrompt(mood, count, avoid, about),
+      fallbackPrompt: spotPrompt(mood, count, avoid, about, avoidTypes),
+      lastStepNote: formatNote(count, avoidTypes),
     },
   );
   const spots = result.output ? parseSpots(result.output).slice(0, count) : [];
   return { spots, model: result.model ?? "unknown", prompt: result.prompt, result };
 }
 
-/** The signed-in user's location and favorite spot, if they filled them in. */
+/** "My style" lives in a cookie: no account change needed, and it is easy to clear. */
+async function readStyle(): Promise<string[]> {
+  const jar = await cookies();
+  return (jar.get("sf_style")?.value ?? "").split(",").filter((s) => s in STYLE_TEXT);
+}
+
 async function getAbout(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<About> {
+  const style = await readStyle();
   const { data, error } = await supabase
     .from("profiles")
     .select("current_area, favorite_spot")
     .eq("id", userId)
     .maybeSingle();
-  if (error) return null; // e.g. columns not added yet
-  return data;
+  if (error || !data) return { current_area: null, favorite_spot: null, style }; // e.g. columns not added yet
+  return { ...data, style };
 }
 
-/** Saves a mood, asks the AI for 3 places, and stores each one so it can be voted on. */
-export async function createSpotRequest(formData: FormData) {
-  const mood = String(formData.get("mood") ?? "").trim().replace(/\s+/g, " ");
-  if (mood.length < 3) redirect("/lounge?error=Tell+us+a+little+more+about+your+mood+(at+least+3+characters).");
-  if (mood.length > 200) redirect("/lounge?error=Keep+it+under+200+characters.");
+/** Save "My style" choices (quiet/lively, indoor/outdoor, cheap/splurge). */
+export async function saveStyle(formData: FormData) {
+  const picked = formData.getAll("style").map(String).filter((s) => s in STYLE_TEXT);
+  const jar = await cookies();
+  if (picked.length) jar.set("sf_style", picked.join(","), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  else jar.delete("sf_style");
+  revalidatePath("/lounge");
+}
 
-  const { supabase, user } = await requireUser();
-
-  const result = await recommendSpots(supabase, mood, 3, [], await getAbout(supabase, user.id));
+/** Ask the AI for `count` picks and store them as a new mood request. Returns the new request id. */
+async function makeRequest(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  mood: string,
+  avoid: string[] = [],
+): Promise<number> {
+  const result = await recommendSpots(supabase, mood, 3, avoid, await getAbout(supabase, userId));
   if (result.spots.length === 0) {
-    await saveChainLogs(supabase, user.id, null, result.result);
+    await saveChainLogs(supabase, userId, null, result.result);
     redirect("/lounge?error=The+AI+didn't+answer.+Try+again+in+a+moment.");
   }
 
   const { data: request, error } = await supabase
     .from("spot_requests")
-    .insert({ author_id: user.id, mood })
+    .insert({ author_id: userId, mood })
     .select("id")
     .single();
   if (error || !request) {
@@ -225,29 +275,81 @@ export async function createSpotRequest(formData: FormData) {
     redirect("/lounge?error=Couldn't+save+your+request.");
   }
 
-  const { data: saved, error: spotsError } = await supabase
-    .from("captions")
-    .insert(
-      result.spots.map((spot) => ({
-        request_id: request.id,
-        author_id: user.id,
-        prompt: result.prompt,
-        model: result.model,
-        content: JSON.stringify(spot),
-      })),
-    )
-    .select("id, content, request_id");
+  const { error: spotsError } = await supabase.from("captions").insert(
+    result.spots.map((spot) => ({
+      request_id: request.id,
+      author_id: userId,
+      prompt: result.prompt,
+      model: result.model,
+      content: JSON.stringify(spot),
+    })),
+  );
   if (spotsError) console.error("Saving spots failed:", spotsError.message);
-  void saved; // Food photos are added by the page right after (SpotImageButton), so this returns fast.
+  // Food photos are added by the results page right after (SpotImageButton), so this returns fast.
 
-  await saveChainLogs(supabase, user.id, request.id, result.result);
+  await saveChainLogs(supabase, userId, request.id, result.result);
+  return request.id;
+}
+
+export async function createSpotRequest(formData: FormData) {
+  // A mood tile sends "mood"; the text box sends "mood_text" (the old form sends "mood" too).
+  const raw = String(formData.get("mood") || formData.get("mood_text") || "");
+  const mood = raw.trim().replace(/\s+/g, " ");
+  if (mood.length < 3) redirect("/lounge?error=Tell+us+a+little+more+about+your+mood+(at+least+3+characters).");
+  if (mood.length > 200) redirect("/lounge?error=Keep+it+under+200+characters.");
+
+  const { supabase, user } = await requireUser();
+  const id = await makeRequest(supabase, user.id, mood);
 
   revalidatePath("/");
   revalidatePath("/lounge");
-  redirect(`/lounge#request-${request.id}`);
+  redirect(`/lounge/r/${id}`);
 }
 
-/** Asks the AI for one more place for an existing mood, avoiding places already suggested. */
+/** "Show me 3 new": same mood, three different places. */
+export async function moreSpots(formData: FormData) {
+  const requestId = Number(formData.get("request_id"));
+  const { supabase, user } = await requireUser();
+  const { data: request } = await supabase.from("spot_requests").select("id, mood").eq("id", requestId).maybeSingle();
+  if (!request) redirect("/lounge?error=That+request+no+longer+exists.");
+
+  const { data: existing } = await supabase.from("captions").select("content").eq("request_id", request.id);
+  const avoid = (existing ?? []).flatMap((row) => parseSpots(row.content).map((s) => s.name));
+  const id = await makeRequest(supabase, user.id, request.mood, avoid);
+
+  revalidatePath("/lounge");
+  redirect(`/lounge/r/${id}`);
+}
+
+/** Add one more pick to a request. Returns the new caption id (or null). */
+async function addOneSpot(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  request: { id: number; mood: string },
+  avoidTypes: string[] = [],
+  slug = "suggest-another",
+) {
+  const { data: existing } = await supabase.from("captions").select("content").eq("request_id", request.id);
+  const avoid = (existing ?? []).flatMap((row) => parseSpots(row.content).map((s) => s.name));
+
+  const result = await recommendSpots(supabase, request.mood, 1, avoid, await getAbout(supabase, userId), slug, avoidTypes);
+  await saveChainLogs(supabase, userId, request.id, result.result);
+  if (result.spots.length === 0) return null;
+
+  const { data: added } = await supabase
+    .from("captions")
+    .insert({
+      request_id: request.id,
+      author_id: userId,
+      prompt: result.prompt,
+      model: result.model,
+      content: JSON.stringify(result.spots[0]),
+    })
+    .select("id")
+    .single();
+  return added?.id ?? null;
+}
+
 export async function suggestAnotherSpot(formData: FormData) {
   const requestId = Number(formData.get("request_id"));
   const { supabase, user } = await requireUser();
@@ -255,28 +357,35 @@ export async function suggestAnotherSpot(formData: FormData) {
   const { data: request } = await supabase.from("spot_requests").select("id, mood").eq("id", requestId).maybeSingle();
   if (!request) redirect("/lounge?error=That+request+no+longer+exists.");
 
-  const { data: existing } = await supabase.from("captions").select("content").eq("request_id", request.id);
-  const avoid = (existing ?? []).flatMap((row) => parseSpots(row.content).map((s) => s.name));
+  const added = await addOneSpot(supabase, user.id, request);
+  if (!added) redirect(`/lounge/r/${request.id}?error=The+AI+didn't+answer.+Try+again+in+a+moment.`);
 
-  const result = await recommendSpots(supabase, request.mood, 1, avoid, await getAbout(supabase, user.id), "suggest-another");
-  await saveChainLogs(supabase, user.id, request.id, result.result);
-  if (result.spots.length === 0) redirect("/lounge?error=The+AI+didn't+answer.+Try+again+in+a+moment.");
-
-  const { data: added } = await supabase
-    .from("captions")
-    .insert({
-      request_id: request.id,
-      author_id: user.id,
-      prompt: result.prompt,
-      model: result.model,
-      content: JSON.stringify(result.spots[0]),
-    })
-    .select("id, content, request_id");
-  void added;
-
-  revalidatePath("/");
   revalidatePath("/lounge");
-  redirect(`/lounge#request-${request.id}`);
+  redirect(`/lounge/r/${request.id}`);
+}
+
+/** ✕ Swap: hide one pick and ask the AI for a different one (ideally a different type of place). */
+export async function swapSpot(formData: FormData) {
+  const captionId = Number(formData.get("caption_id"));
+  const { supabase, user } = await requireUser();
+
+  const { data: caption } = await supabase.from("captions").select("id, request_id").eq("id", captionId).maybeSingle();
+  if (!caption?.request_id) redirect("/lounge?error=That+spot+no+longer+exists.");
+  const { data: request } = await supabase.from("spot_requests").select("id, mood").eq("id", caption.request_id).maybeSingle();
+  if (!request) redirect("/lounge?error=That+request+no+longer+exists.");
+
+  // Types of the picks that stay, so the new one adds variety.
+  const { data: siblings } = await supabase.from("captions").select("id, content").eq("request_id", request.id).neq("id", captionId);
+  const keepTypes = (siblings ?? []).flatMap((row) => parseSpots(row.content).map((s) => s.type ?? "")).filter(Boolean);
+
+  const added = await addOneSpot(supabase, user.id, request, keepTypes, "suggest-another");
+  if (!added) redirect(`/lounge/r/${request.id}?error=The+AI+didn't+answer.+Try+again+in+a+moment.`);
+
+  const { error } = await supabase.from("captions").update({ hidden: true }).eq("id", captionId);
+  if (error) console.error("Hiding swapped spot failed:", error.message);
+
+  revalidatePath("/lounge");
+  redirect(`/lounge/r/${request.id}`);
 }
 
 async function requireUser() {
@@ -398,9 +507,9 @@ export async function vote(formData: FormData) {
     if (error) console.error("Vote failed:", error.message);
   }
 
-  // Votes show on both the homepage and the members page.
+  // Votes show on the homepage, the members page and the results pages.
   revalidatePath("/");
-  revalidatePath("/lounge");
+  revalidatePath("/lounge", "layout");
 }
 
 /** Adds a recommended spot to the signed-in user's plan, or removes it if it's already there. */
@@ -417,7 +526,7 @@ export async function togglePlan(captionId: number, save: boolean) {
   }
 
   revalidatePath("/");
-  revalidatePath("/lounge");
+  revalidatePath("/lounge", "layout");
   revalidatePath("/plan");
 }
 
@@ -644,11 +753,176 @@ export async function findSpotPhoto(captionId: number): Promise<{ ok: boolean; m
   const spot = caption ? spotOf(caption.content) : null;
   if (!caption?.request_id || !spot) return { ok: false, message: "That spot no longer exists." };
 
-  const [dish] = await pickDishes(supabase, user.id, caption.request_id, [spot]);
+  // Newer picks already say what to order / not to miss, which saves one AI call.
+  const [dish] = spot.highlight
+    ? [`${spot.kind === "food" ? "food" : "see"}:${spot.highlight}`]
+    : await pickDishes(supabase, user.id, caption.request_id, [spot]);
   if (!dish) return { ok: false, message: "The AI didn't answer. Try again in a moment." };
   const found = await saveDishPhoto(supabase, user.id, caption.id, dish, spot, caption.request_id);
   if (!found) return { ok: false, message: "Couldn't find a photo for this spot." };
   revalidatePath("/");
   revalidatePath("/lounge");
+  revalidatePath(`/lounge/r/${caption.request_id}`);
+  revalidatePath("/plan");
   return { ok: true };
+}
+
+/** My list: mark a saved spot as "Been there" (or move it back to "Want to go"). */
+export async function markVisited(captionId: number, visited: boolean) {
+  if (!Number.isInteger(captionId)) return;
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("saved_spots")
+    .update({ visited_at: visited ? new Date().toISOString() : null })
+    .eq("user_id", user.id)
+    .eq("caption_id", captionId);
+  if (error) console.error("Marking visited failed:", error.message);
+  revalidatePath("/plan");
+}
+
+/* ------------------------------------------------------------------
+   Plan my evening: the AI chains 2-3 nearby stops into a route.
+   ------------------------------------------------------------------ */
+
+type PlanStop = import("@/lib/captions").PlanStop;
+type PlanAnswer = { title: string; stops: PlanStop[]; summary: { time?: string; spend?: string; travel?: string } };
+
+const WHEN: Record<string, string> = {
+  tonight: "this evening, starting around 5 pm",
+  saturday: "on Saturday afternoon into the evening",
+  sunday: "on a relaxed Sunday, starting around noon",
+};
+
+function planPrompt(mood: string, picks: Spot[], when: string, about: string, keep?: PlanStop[], replaceIndex?: number) {
+  const list = picks.map((p) => `${p.name} (${p.type ?? "place"}, ${p.area})`).join("; ");
+  return [
+    "You plan outings in New York City for Columbia University students who don't like deciding.",
+    `Mood: "${mood}". Timing: ${WHEN[when] ?? WHEN.tonight}.`,
+    about,
+    keep && replaceIndex !== undefined
+      ? `Here is the current plan: ${JSON.stringify(keep)}. Replace ONLY stop number ${replaceIndex + 1} ("${keep[replaceIndex]?.name}") with a different real place of a different kind that still fits the mood and is close to the stops before and after it. Keep the other stops exactly as they are, and update times and travel so they still flow.`
+      : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so the student can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
+    "Order the stops so the evening flows (outdoor while it's light, food later). Give realistic start times.",
+    'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop)}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function parsePlan(text: string | null): PlanAnswer | null {
+  if (!text) return null;
+  try {
+    const data = JSON.parse(text.replace(/^```(?:json)?|```$/g, "").trim());
+    const stops = (Array.isArray(data?.stops) ? data.stops : [])
+      .filter((s: Record<string, unknown>) => s && typeof s.name === "string")
+      .slice(0, 4)
+      .map((s: Record<string, unknown>) => ({
+        time: short(s.time, 12) ?? "",
+        name: String(s.name).slice(0, 80),
+        area: short(s.area, 60) ?? "",
+        type: short(s.type, 24) ?? "Stop",
+        what: short(s.what, 200) ?? "",
+        price: short(s.price, 6),
+        travel_next: short(s.travel_next, 40),
+      }));
+    if (stops.length < 2) return null;
+    return {
+      title: short(data.title, 60) ?? "Your evening",
+      stops,
+      summary: {
+        time: short(data.summary?.time, 20),
+        spend: short(data.summary?.spend, 20),
+        travel: short(data.summary?.travel, 30),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function askForPlan(supabase: Client, userId: string, requestId: number | null, prompt: string) {
+  const apiKey = geminiKey();
+  const result = await runChain(
+    supabase,
+    ({ system, user, json, temperature, preferredModel }) => askGemini(apiKey, [{ text: user }], json, { system, temperature, preferredModel }),
+    { slug: "plan-my-evening", vars: {}, fallbackPrompt: prompt },
+  );
+  await saveChainLogs(supabase, userId, requestId, result);
+  return parsePlan(result.output);
+}
+
+/** "Make it a plan": turn a mood's picks into an ordered evening. */
+export async function planEvening(formData: FormData) {
+  const requestId = Number(formData.get("request_id"));
+  const when = String(formData.get("when") ?? "tonight");
+  const { supabase, user } = await requireUser();
+
+  const { data: request } = await supabase.from("spot_requests").select("id, mood").eq("id", requestId).maybeSingle();
+  if (!request) redirect("/lounge?error=That+request+no+longer+exists.");
+  const { data: rows } = await supabase.from("captions").select("content").eq("request_id", request.id);
+  const picks = (rows ?? []).flatMap((r) => parseSpots(r.content));
+
+  const plan = await askForPlan(supabase, user.id, request.id, planPrompt(request.mood, picks, when, aboutText(await getAbout(supabase, user.id))));
+  if (!plan) redirect(`/lounge/r/${request.id}?error=The+AI+couldn't+plan+that+one.+Try+again+in+a+moment.`);
+
+  const { data: saved, error } = await supabase
+    .from("evening_plans")
+    .insert({ author_id: user.id, request_id: request.id, title: plan.title, when_label: when, stops: plan.stops, summary: plan.summary })
+    .select("id")
+    .single();
+  if (error || !saved) {
+    console.error("Saving evening plan failed:", error?.message);
+    redirect(`/lounge/r/${request.id}?error=Couldn't+save+the+plan.`);
+  }
+  revalidatePath("/plans");
+  redirect(`/plans/${saved.id}`);
+}
+
+/** ✕ Swap stop: replace one stop in a plan, keeping the rest. */
+export async function swapPlanStop(formData: FormData) {
+  const planId = Number(formData.get("plan_id"));
+  const index = Number(formData.get("index"));
+  const { supabase, user } = await requireUser();
+
+  const { data: plan } = await supabase.from("evening_plans").select("id, request_id, when_label, stops").eq("id", planId).maybeSingle();
+  if (!plan) redirect("/plans?error=That+plan+no+longer+exists.");
+  const stops = plan.stops as PlanStop[];
+  if (!Number.isInteger(index) || index < 0 || index >= stops.length) redirect(`/plans/${plan.id}`);
+
+  const { data: request } = plan.request_id
+    ? await supabase.from("spot_requests").select("mood").eq("id", plan.request_id).maybeSingle()
+    : { data: null };
+  const answer = await askForPlan(
+    supabase,
+    user.id,
+    plan.request_id,
+    planPrompt(request?.mood ?? "a nice evening", [], plan.when_label ?? "tonight", "", stops, index),
+  );
+  if (!answer) redirect(`/plans/${plan.id}?error=The+AI+didn't+answer.+Try+again.`);
+
+  const { error } = await supabase.from("evening_plans").update({ stops: answer.stops, summary: answer.summary }).eq("id", plan.id);
+  if (error) console.error("Updating plan failed:", error.message);
+  revalidatePath(`/plans/${plan.id}`);
+  redirect(`/plans/${plan.id}`);
+}
+
+/** Make a different plan for the same mood and day. */
+export async function replan(formData: FormData) {
+  const planId = Number(formData.get("plan_id"));
+  const when = String(formData.get("when") ?? "");
+  const { supabase } = await requireUser();
+  const { data: plan } = await supabase.from("evening_plans").select("request_id, when_label").eq("id", planId).maybeSingle();
+  if (!plan?.request_id) redirect("/plans");
+  const next = new FormData();
+  next.set("request_id", String(plan.request_id));
+  next.set("when", when || plan.when_label || "tonight");
+  await planEvening(next);
+}
+
+export async function deleteEveningPlan(formData: FormData) {
+  const planId = Number(formData.get("plan_id"));
+  const { supabase } = await requireUser();
+  await supabase.from("evening_plans").delete().eq("id", planId);
+  revalidatePath("/plans");
+  redirect("/plans");
 }

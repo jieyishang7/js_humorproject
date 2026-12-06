@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Space_Mono, Urbanist } from "next/font/google";
+import { Outfit, Space_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
+import "./bento.css";
 
-const display = Urbanist({ subsets: ["latin"], variable: "--font-display" });
+const display = Outfit({ subsets: ["latin"], variable: "--font-display" });
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Spot Finder NYC",
-  description: "Tell the AI your mood, get three New York spots, and vote on the best picks.",
+  description: "Don't know where to go? Tap a mood and the AI picks three different NYC places for you.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -17,9 +18,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <SiteHeader />
         {children}
-        <footer className="site-footer">
+        <footer className="b-footer">
           <span>Spot Finder NYC · The Humor Project</span>
-          <span>AI picks. Student votes.</span>
+          <span>AI picks · student ♥ ratings</span>
         </footer>
       </body>
     </html>

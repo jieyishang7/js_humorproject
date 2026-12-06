@@ -83,7 +83,7 @@ async function promptContext(supabase: SupabaseClient) {
 export async function runChain(
   supabase: SupabaseClient,
   gemini: Gemini,
-  opts: { slug?: string; vars: Record<string, string>; fallbackPrompt: string },
+  opts: { slug?: string; vars: Record<string, string>; fallbackPrompt: string; lastStepNote?: string },
 ): Promise<ChainResult> {
   const logs: LlmLog[] = [];
 
@@ -128,8 +128,11 @@ export async function runChain(
   let model: string | null = null;
   let lastPrompt = "";
 
-  for (const step of steps) {
-    const userPrompt = fill(step.user_prompt, vars);
+  for (const [index, step] of steps.entries()) {
+    // The app needs some extra fields (type, travel time, ...) in the final answer,
+    // so its format note is added to the last step, whatever the chain says.
+    const note = index === steps.length - 1 && opts.lastStepNote ? ` ${opts.lastStepNote}` : "";
+    const userPrompt = fill(step.user_prompt, vars) + note;
     const isGoogle = step.llm_models?.llm_providers?.name === "Google";
     const temperature = step.llm_models?.is_temperature_supported === false ? null : step.temperature;
     const started = Date.now();

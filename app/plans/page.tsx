@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { FoodFace, PASTELS } from "@/components/FoodFace";
+import { getEveningPlans } from "@/lib/captions";
+import { getCurrentUser } from "@/lib/profile";
+
+export const metadata: Metadata = { title: "Plans | Spot Finder NYC" };
+
+const WHEN_LABEL: Record<string, string> = { tonight: "Tonight", saturday: "Saturday", sunday: "Sunday" };
+
+/** Members-only: every "Plan my evening" route the user has made. */
+export default async function PlansPage() {
+  const { user } = await getCurrentUser();
+  if (!user) redirect("/login");
+  const plans = await getEveningPlans(user.id);
+
+  return (
+    <main className="b-page">
+      <div className="b-panel">
+        <div className="b-results-head">
+          <div>
+            <h1 className="b-h1">Your plans</h1>
+            <p className="b-sub">2–3 stops, in order, close together. Made by the AI from your moods.</p>
+          </div>
+          <Link href="/lounge" className="b-btn b-btn-dark">
+            ＋ New plan
+          </Link>
+        </div>
+
+        {plans.length === 0 ? (
+          <div className="b-how">
+            {[
+              { face: "happy" as const, title: "1. Pick a mood", text: "Tap a tile on Discover, like “Clear my head”." },
+              { face: "wow" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose Tonight, Saturday or Sunday." },
+              { face: "calm" as const, title: "3. Just go", text: "Stops in order, with times and the walk in between. Swap any stop." },
+            ].map((step, i) => (
+              <div key={step.title} className="b-how-step" style={{ background: PASTELS[i] }}>
+                <FoodFace expression={step.face} fill="#FFFFFF" size={64} />
+                <h2>{step.title}</h2>
+                <p>{step.text}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ul className="b-plan-grid">
+            {plans.map((plan, i) => (
+              <li key={plan.id}>
+                <Link href={`/plans/${plan.id}`} className="b-plan-card" style={{ background: PASTELS[i % PASTELS.length] }}>
+                  <span className="b-tile-head">
+                    <span className="b-pill b-pill-white">{WHEN_LABEL[plan.when_label ?? ""] ?? "Plan"}</span>
+                    <span className="b-round-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                  <h2>{plan.title}</h2>
+                  <ol className="b-plan-card-stops">
+                    {plan.stops.map((stop, j) => (
+                      <li key={j}>
+                        <strong>{stop.time}</strong> {stop.name}
+                      </li>
+                    ))}
+                  </ol>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </main>
+  );
+}
