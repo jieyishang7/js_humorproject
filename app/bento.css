@@ -1776,3 +1776,11 @@ body {
     margin-bottom: 50px;
   }
 }
+
+/* welcome hero: warm butter yellow (Dec 6) */
+.b-welcome-hero {
+  background: #f7de90;
+}
+.b-welcome-hero p {
+  color: #4d3d0c;
+}

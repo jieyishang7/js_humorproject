@@ -12,7 +12,7 @@ export function Welcome({ error }: { error?: string }) {
             <IconBadge name="park" bg="#D3EBAE" size={60} />
             <IconBadge name="museum" bg="#C5CDF2" size={60} />
             <IconBadge name="cafe" bg="#BDE7F3" size={60} />
-            <IconBadge name="book" bg="#F7DE90" size={60} />
+            <IconBadge name="book" bg="#EBB4EA" size={60} />
             <IconBadge name="food" bg="#F6C9AE" size={60} />
           </div>
           <div>
@@ -27,7 +27,6 @@ export function Welcome({ error }: { error?: string }) {
             </p>
           </div>
           <div className="b-welcome-foot">
-            <span className="b-sticker b-sticker-static">For the indecisive &amp; the curious</span>
             <div className="b-pip">
               <span className="b-pip-bubble">Leave it to me. I know every corner of this city.</span>
               <Pigeon size={130} className="b-pip-bird" />
