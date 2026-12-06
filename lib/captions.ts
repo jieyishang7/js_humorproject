@@ -191,9 +191,11 @@ export type PlanItem = {
 /** The user's saved spots, newest first, with the mood they came from and a photo. */
 export async function getPlan(userId: string): Promise<PlanItem[]> {
   const supabase = await createClient();
-  const cols: string = "caption_id, created_at, captions(content, request_id, spot_requests(mood))";
-  let res = await supabase.from("saved_spots").select(`${cols}, visited_at`).eq("user_id", userId).order("created_at", { ascending: false });
-  if (res.error) res = await supabase.from("saved_spots").select(cols).eq("user_id", userId).order("created_at", { ascending: false });
+  const base: string = "caption_id, created_at, captions(content, request_id, spot_requests(mood))";
+  const load = (cols: string) => supabase.from("saved_spots").select(cols).eq("user_id", userId).order("created_at", { ascending: false });
+  // visited_at ("Been there") is newer; fall back if the column isn't there yet.
+  let res = await load(`${base}, visited_at`);
+  if (res.error) res = await load(base);
   const { data, error } = res;
   if (error || !data) {
     console.error("Could not load plan:", error?.message);
