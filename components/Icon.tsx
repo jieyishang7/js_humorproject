@@ -1,6 +1,7 @@
 /**
- * Simple line icons (24×24, 1.6 stroke) shown in round white badges,
- * one per kind of place or mood, so the app isn't only about food.
+ * Icons. Badges use cute 3D icons (Microsoft Fluent Emoji, MIT licence, see
+ * public/icons/LICENSE), one per kind of place or mood. A few small line
+ * icons remain for UI chrome such as the logo.
  */
 const PATHS = {
   park: "M12 21v-5M12 16l-3-2.5M12 14.5l2.5-2M12 3a6 6 0 0 1 6 6c0 3.3-2.7 6-6 6s-6-2.7-6-6a6 6 0 0 1 6-6Z",
@@ -27,9 +28,16 @@ const PATHS = {
   walk: "M13 4.5a1.5 1.5 0 1 1 0-.01M10 21l2-6 3 3v3M9 11l3-3.5 3 2.5 2.5 1M12 7.5 10.5 14",
 } as const;
 
-export type IconName = keyof typeof PATHS;
+export type LineIconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 22, className }: { name: IconName; size?: number; className?: string }) {
+const BADGES = [
+  "park", "museum", "cafe", "book", "food", "bar", "market", "view", "ticket", "music",
+  "moon", "sun", "compass", "users", "umbrella", "sparkles", "heart", "pin", "route",
+  "list", "dice", "walk", "gallery", "dessert", "night",
+] as const;
+export type IconName = (typeof BADGES)[number];
+
+export function Icon({ name, size = 22, className }: { name: LineIconName; size?: number; className?: string }) {
   return (
     <svg
       className={className}
@@ -48,18 +56,22 @@ export function Icon({ name, size = 22, className }: { name: IconName; size?: nu
   );
 }
 
-/** An icon in a round badge (white by default), like the reference tiles. */
+/** A 3D icon in a round pastel (or white) badge. */
 export function IconBadge({ name, size = 48, bg = "#FFFFFF", className }: { name: IconName; size?: number; bg?: string; className?: string }) {
+  const inner = Math.round(size * 0.64);
   return (
     <span className={`b-badge ${className ?? ""}`} style={{ width: size, height: size, background: bg }}>
-      <Icon name={name} size={Math.round(size * 0.48)} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/icons/${name}.png`} alt="" width={inner} height={inner} loading="lazy" />
     </span>
   );
 }
 
 const TYPE_ICON: [RegExp, IconName][] = [
-  [/caf|coffee|tea|bakery|pastry|dessert/i, "cafe"],
-  [/museum|gallery|library|landmark|historic|church|cathedral/i, "museum"],
+  [/bakery|pastry|dessert|ice cream|sweet|donut|cake/i, "dessert"],
+  [/caf|coffee|tea/i, "cafe"],
+  [/gallery|art/i, "gallery"],
+  [/museum|library|landmark|historic|church|cathedral/i, "museum"],
   [/book/i, "book"],
   [/park|garden|pier|trail|beach|river|island|zoo/i, "park"],
   [/view|rooftop|bridge|observ|lookout|walk/i, "view"],
