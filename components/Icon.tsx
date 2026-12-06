@@ -1,8 +1,9 @@
 /**
- * Icons. Badges use cute 3D icons (Microsoft Fluent Emoji, MIT licence, see
- * public/icons/LICENSE), one per kind of place or mood. A few small line
- * icons remain for UI chrome such as the logo.
+ * Icons. Badges show the app's little friends (components/Friends.tsx):
+ * a smiling tree, book, museum, coffee cup... one per kind of place or mood.
+ * A few small line icons remain for UI chrome such as the logo.
  */
+import { Friend, type FriendName } from "./Friends";
 const PATHS = {
   park: "M12 21v-5M12 16l-3-2.5M12 14.5l2.5-2M12 3a6 6 0 0 1 6 6c0 3.3-2.7 6-6 6s-6-2.7-6-6a6 6 0 0 1 6-6Z",
   museum: "M3 9.5 12 4l9 5.5ZM5.5 10v8M9.8 10v8M14.2 10v8M18.5 10v8M3 20.5h18",
@@ -33,7 +34,7 @@ export type LineIconName = keyof typeof PATHS;
 const BADGES = [
   "park", "museum", "cafe", "book", "food", "bar", "market", "view", "ticket", "music",
   "moon", "sun", "compass", "users", "umbrella", "sparkles", "heart", "pin", "route",
-  "list", "dice", "walk", "gallery", "dessert", "night",
+  "list", "dice", "walk", "gallery", "dessert", "night", "pizza", "dumpling", "hotdog",
 ] as const;
 export type IconName = (typeof BADGES)[number];
 
@@ -56,18 +57,22 @@ export function Icon({ name, size = 22, className }: { name: LineIconName; size?
   );
 }
 
-/** A 3D icon in a round pastel (or white) badge. */
+const FRIEND_FOR: Partial<Record<IconName, FriendName>> = { users: "hotdog", walk: "pin", night: "moon" };
+
+/** One of the little friends in a round pastel (or white) badge. */
 export function IconBadge({ name, size = 48, bg = "#FFFFFF", className }: { name: IconName; size?: number; bg?: string; className?: string }) {
-  const inner = Math.round(size * 0.64);
+  const friend = (FRIEND_FOR[name] ?? name) as FriendName;
   return (
     <span className={`b-badge ${className ?? ""}`} style={{ width: size, height: size, background: bg }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/icons/${name}.png`} alt="" width={inner} height={inner} loading="lazy" />
+      <Friend name={friend} size={Math.round(size * 0.86)} />
     </span>
   );
 }
 
 const TYPE_ICON: [RegExp, IconName][] = [
+  [/pizza/i, "pizza"],
+  [/dumpling|dim sum|chinese|noodle|ramen|asian|japanese|korean/i, "dumpling"],
+  [/hot ?dog|street food|food truck|cart/i, "hotdog"],
   [/bakery|pastry|dessert|ice cream|sweet|donut|cake/i, "dessert"],
   [/caf|coffee|tea/i, "cafe"],
   [/gallery|art/i, "gallery"],

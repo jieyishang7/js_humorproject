@@ -44,7 +44,3 @@ Signed-out visitors who open `/lounge`, `/profile` or `/welcome` are redirected 
 npm run lint
 npm run build
 ```
-
-## Credits
-
-- 3D icons: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), MIT License (copy in `public/icons/LICENSE`).
