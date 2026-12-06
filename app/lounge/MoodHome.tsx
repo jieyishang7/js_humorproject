@@ -95,7 +95,7 @@ export function MoodHome({
         {side}
       </div>
 
-      <PendingOverlay steps={["Reading your mood…", "Picking 3 different places…", "Checking travel from Columbia…", "Writing why you'll love them…", "Almost there…"]} />
+      <PendingOverlay steps={["Reading your mood…", "Picking 3 different places…", "Checking travel times…", "Writing why you'll love them…", "Almost there…"]} />
     </form>
   );
 }

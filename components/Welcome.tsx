@@ -24,7 +24,7 @@ export function Welcome({ error }: { error?: string }) {
               picks three different places: a park, a café, a museum, a late-night bite.
             </p>
           </div>
-          <span className="b-sticker b-sticker-static">Made for Columbia students</span>
+          <span className="b-sticker b-sticker-static">For the indecisive &amp; the curious</span>
         </section>
 
         <div className="b-welcome-side">
@@ -42,13 +42,13 @@ export function Welcome({ error }: { error?: string }) {
           <div className="b-benefit" style={{ background: "#E3F3A0" }}>
             <FoodFace expression="happy" fill="#FFFFFF" size={44} />
             <p>
-              <strong>3 picks for any mood</strong> with photos, travel time from campus and the best time to go
+              <strong>3 picks for any mood</strong> with photos, how long it takes to get there and the best time to go
             </p>
           </div>
           <div className="b-benefit" style={{ background: "#F7D4E3" }}>
             <FoodFace expression="cheeky" fill="#FFFFFF" size={44} />
             <p>
-              <strong>Not feeling it?</strong> Swap one pick, or get 3 new ones. ♥ the good ones for other students
+              <strong>Not feeling it?</strong> Swap one pick, or get 3 new ones. ♥ the good ones so others find them too
             </p>
           </div>
           <div className="b-benefit" style={{ background: "#D3E6F6" }}>

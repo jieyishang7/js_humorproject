@@ -49,7 +49,7 @@ export default async function ResultsPage({
                   {t}
                 </span>
               ))}
-              {!isMine && <span className="b-pill b-pill-pink">From another student</span>}
+              {!isMine && <span className="b-pill b-pill-pink">From someone else</span>}
             </div>
           </div>
           <p className="b-sub b-results-tip">
@@ -115,7 +115,7 @@ export default async function ResultsPage({
                 <button type="submit" className="b-btn b-btn-lime">
                   Show me 3 new
                 </button>
-                <PendingOverlay steps={["Skipping these ones…", "Picking 3 new places…", "Checking travel from Columbia…", "Almost there…"]} />
+                <PendingOverlay steps={["Skipping these ones…", "Picking 3 new places…", "Checking travel times…", "Almost there…"]} />
               </form>
               {isMine && (
                 <form action={suggestAnotherSpot}>

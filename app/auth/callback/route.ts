@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const { data: allowed, error: allowError } = await supabase.rpc("can_sign_in");
   if (!allowError && allowed === false) {
     await supabase.auth.signOut();
-    const message = `Spot Finder is open to Columbia and Barnard students. ${data.user.email ?? "This account"} isn't on the list yet.`;
+    const message = `Spot Finder is invite-only for now. ${data.user.email ?? "This account"} isn't on the list yet.`;
     return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(message)}`);
   }
 

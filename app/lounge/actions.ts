@@ -120,14 +120,14 @@ type Spot = import("@/lib/captions").Spot;
 type About = { current_area: string | null; favorite_spot: string | null; style?: string[] } | null;
 
 /** Extra fields every answer must carry. Added to the last chain step (and the fallback prompt). */
-function formatNote(count: number, avoidTypes: string[] = []) {
+function formatNote(count: number, avoidTypes: string[] = [], origin = "Midtown Manhattan") {
   return [
     `FORMAT (required): reply with JSON only, an array of exactly ${count} object(s) with keys`,
     '"name" (real place name), "area" (neighborhood),',
-    '"why" (one warm sentence, max 25 words, written to the student: why it fits their mood),',
+    '"why" (one warm sentence, max 25 words, spoken to the person: why it fits their mood),',
     '"price" (one of "Free", "$", "$$", "$$$"),',
     '"type" (1-2 words, e.g. Cafe, Park, Museum, Bookstore, Restaurant, Bar, Market, Viewpoint, Gallery, Activity),',
-    '"travel" (travel time from Columbia University at 116th St, e.g. "15 min · 1 train" or "8 min walk"),',
+    `"travel" (travel time from ${origin} by subway or on foot, e.g. "15 min · 1 train" or "8 min walk"),`,
     '"best" (best time to go, max 4 words, e.g. "Weekday mornings"),',
     '"kind" ("food" if the main reason to go is eating or drinking, otherwise "see"),',
     '"highlight" (2-6 words: the one dish or drink to order when kind is food, or the one thing not to miss when kind is see).',
@@ -139,15 +139,16 @@ function formatNote(count: number, avoidTypes: string[] = []) {
 }
 
 function spotPrompt(mood: string, count: number, avoid: string[], about: About = null, avoidTypes: string[] = []) {
+  const origin = originOf(about);
   return [
-    "You recommend real places in New York City to Columbia University students.",
-    "Many are new to the city, live near Morningside Heights, travel by subway and are on a student budget.",
-    `A student says what they're in the mood for: "${mood}".`,
+    "You recommend real places in New York City to people who find it hard to decide where to go,",
+    "or who are new to the city and want to explore. They get around by subway and on foot.",
+    `Someone says what they're in the mood for: "${mood}".`,
     aboutText(about),
     `Recommend ${count} specific, real, currently operating places (cafes, parks, museums, bookstores, food spots, viewpoints, activities, etc.) that fit.`,
     "Mix well-known and lesser-known picks, and spread them across neighborhoods when it makes sense.",
     avoid.length ? `Do not repeat any of these: ${avoid.join("; ")}.` : "",
-    formatNote(count, avoidTypes),
+    formatNote(count, avoidTypes, origin),
   ]
     .filter(Boolean)
     .join(" ");
@@ -188,6 +189,12 @@ const STYLE_TEXT: Record<string, string> = {
   splurge: "is happy to splurge a little",
 };
 
+/** Where travel times are measured from: the person's own area if they gave one, otherwise Midtown. */
+function originOf(about: About) {
+  const area = about?.current_area;
+  return area && area !== "Not in NYC right now" ? area : "Midtown Manhattan";
+}
+
 function aboutText(about: About) {
   const style = (about?.style ?? []).map((s) => STYLE_TEXT[s]).filter(Boolean);
   return [
@@ -219,7 +226,7 @@ async function recommendSpots(
       slug,
       vars: { mood, count: String(count), avoid: avoid.length ? avoid.join("; ") : "none", about: aboutText(about) },
       fallbackPrompt: spotPrompt(mood, count, avoid, about, avoidTypes),
-      lastStepNote: formatNote(count, avoidTypes),
+      lastStepNote: formatNote(count, avoidTypes, originOf(about)),
     },
   );
   const spots = result.output ? parseSpots(result.output).slice(0, count) : [];
@@ -796,12 +803,12 @@ const WHEN: Record<string, string> = {
 function planPrompt(mood: string, picks: Spot[], when: string, about: string, keep?: PlanStop[], replaceIndex?: number) {
   const list = picks.map((p) => `${p.name} (${p.type ?? "place"}, ${p.area})`).join("; ");
   return [
-    "You plan outings in New York City for Columbia University students who don't like deciding.",
+    "You plan outings in New York City for people who don't like deciding, or who are new to the city.",
     `Mood: "${mood}". Timing: ${WHEN[when] ?? WHEN.tonight}.`,
     about,
     keep && replaceIndex !== undefined
       ? `Here is the current plan: ${JSON.stringify(keep)}. Replace ONLY stop number ${replaceIndex + 1} ("${keep[replaceIndex]?.name}") with a different real place of a different kind that still fits the mood and is close to the stops before and after it. Keep the other stops exactly as they are, and update times and travel so they still flow.`
-      : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so the student can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
+      : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so they can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
     "Order the stops so the evening flows (outdoor while it's light, food later). Give realistic start times.",
     'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop)}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
   ]

@@ -147,7 +147,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           <section className="b-section">
             <div className="b-section-head">
               <h2 className="b-h2">Picks from everyone</h2>
-              <p className="b-sub-sm">Other students&apos; moods. ♥ the picks that look good.</p>
+              <p className="b-sub-sm">Other people&apos;s moods. ♥ the picks that look good.</p>
             </div>
             <div className="b-feed">
               {feed.map(({ request, top }, i) => (
