@@ -2497,3 +2497,22 @@ button.b-tile:hover svg {
   outline: 2px solid var(--b-sky);
   outline-offset: 1px;
 }
+
+/* why-it-fits: 3 lines on small cards, "Read more" opens the rest */
+.b-spot[data-compact="true"] .b-why[data-open="true"] p {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.b-why-more {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--b-ink);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -135,7 +135,7 @@ function formatNote(count: number, avoidTypes: string[] = [], origin = "Midtown 
   return [
     `FORMAT (required): reply with JSON only, an array of exactly ${count} object(s) with keys`,
     '"name" (real place name), "area" (neighborhood),',
-    '"why" (one warm sentence, max 25 words, spoken to the person: why it fits their mood),',
+    '"why" (one warm, short sentence, max 18 words, spoken to the person: why it fits their mood),',
     '"price" (one of "Free", "$", "$$", "$$$"),',
     '"type" (1-2 words, e.g. Cafe, Park, Museum, Bookstore, Restaurant, Bar, Market, Viewpoint, Gallery, Activity),',
     `"travel" (travel time from ${origin} by subway or on foot, e.g. "15 min · 1 train" or "8 min walk"),`,

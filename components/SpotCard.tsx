@@ -5,6 +5,7 @@ import { PlanButton } from "./PlanButton";
 import { PendingOverlay, SubmitButton } from "./PendingOverlay";
 import { SpotImageButton } from "./SpotImageButton";
 import { VoteButtons } from "./VoteButtons";
+import { WhyText } from "./WhyText";
 
 type Props = {
   caption: Caption;
@@ -80,12 +81,7 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
           </div>
         </div>
 
-        <div className="b-why">
-          <p>
-            <strong>Why it fits you · </strong>
-            {spot.why}
-          </p>
-        </div>
+        <WhyText text={spot.why} compact={compact} />
 
 
         <div className="b-spot-actions">
