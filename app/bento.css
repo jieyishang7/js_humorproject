@@ -2516,3 +2516,14 @@ button.b-tile:hover svg {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* "Delete this plan" on the dark card: always visible, red */
+.b-link-btn-light,
+.b-link-btn-light:hover,
+.b-link-btn-light:focus-visible {
+  color: #ff7a7a;
+}
+.b-link-btn-light:hover {
+  color: #ff9d9d;
+  text-decoration: underline;
+}
