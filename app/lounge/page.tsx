@@ -66,29 +66,32 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
     .slice(0, 6);
 
   const planCard = (
-    <section className="b-tile b-tile-dark b-plan-tile">
-      <span className="b-sticker">New: Plan my outing</span>
+    <section className="b-tile b-plan-tile2">
       <div className="b-tile-head">
-        <h2>{latestPlan ? latestPlan.title : "Plan my outing"}</h2>
-        {latestPlan && <span className="b-pill b-pill-lime">{latestPlan.stops.length} stops</span>}
+        <span className="b-tile-group" style={{ color: "#5A3E70" }}>
+          {latestPlan ? "YOUR LATEST PLAN" : "PLAN MY OUTING"}
+        </span>
+        {latestPlan && <span className="b-pill b-pill-white">{latestPlan.stops.length} stops</span>}
       </div>
+      <h2>{latestPlan ? latestPlan.title : "Turn picks into an outing"}</h2>
       {latestPlan ? (
-        <ol className="b-mini-stops">
+        <ol className="b-mini-stops2">
           {latestPlan.stops.slice(0, 3).map((stop, i) => (
             <li key={i}>
-              <span style={{ color: ["#E3F3A0", "#F7D4E3", "#F9E7A6"][i] }}>{stop.time}</span>
+              <span>{stop.time}</span>
               {stop.name}
             </li>
           ))}
         </ol>
       ) : (
-        <p className="b-plan-tile-text">Pick a mood, then tap “Make it a plan”. The AI chains 2–3 nearby stops into an outing, any time of day, with times and walking in between.</p>
+        <p className="b-plan-tile-text2">Pick a mood, then tap “Plan my outing”: 2–3 nearby stops, in order, with times.</p>
       )}
-      <Link href={latestPlan ? `/plans/${latestPlan.id}` : "/plans"} className="b-btn b-btn-lime b-btn-block">
+      <Link href={latestPlan ? `/plans/${latestPlan.id}` : "/plans"} className="b-btn b-btn-dark b-btn-sm b-btn-block">
         {latestPlan ? "Open plan" : "How it works"}
       </Link>
     </section>
   );
+
 
   return (
     <main className="b-page">
