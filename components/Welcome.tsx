@@ -61,7 +61,7 @@ export function Welcome({ error }: { error?: string }) {
           <div className="b-benefit" style={{ background: "#D3E6F6" }}>
             <IconBadge name="route" size={44} />
             <p>
-              <strong>Save &amp; plan.</strong> Keep a list, and let the AI turn picks into an evening with stops in order
+              <strong>Save &amp; plan.</strong> Save places to My list for later. Free tonight? The AI plans your evening: 2–3 nearby stops, with times
             </p>
           </div>
         </div>
