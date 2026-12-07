@@ -20,7 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <footer className="b-footer">
           <span>Spot Finder NYC · The Humor Project</span>
-          <span>AI picks · ♥ ratings from people like you</span>
+          <span>AI picks. Community votes.</span>
         </footer>
       </body>
     </html>

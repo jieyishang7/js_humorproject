@@ -1698,3 +1698,61 @@ button.b-tile:hover svg {
 .b-signin .btn-google:hover {
   box-shadow: 0 8px 26px rgba(21, 21, 21, 0.13);
 }
+
+/* header + footer like the original site */
+.b-header-left {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.b-logo {
+  gap: 14px;
+  font-size: 24px;
+}
+.b-logo-mark {
+  width: 46px;
+  height: 46px;
+}
+.b-nav {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 28px;
+}
+.b-nav-link,
+.b-nav-link:hover {
+  padding: 0;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 500;
+  color: #7a7a82;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.b-nav-link:hover {
+  color: var(--b-ink);
+}
+.b-nav-link[data-active="true"] {
+  background: transparent;
+  color: var(--b-ink);
+  font-weight: 600;
+}
+.b-footer {
+  padding: 8px 44px 32px;
+  font-size: 16px;
+  color: #7a7a82;
+}
+@media (max-width: 640px) {
+  .b-header-left {
+    gap: 14px;
+  }
+  .b-nav {
+    width: auto;
+    gap: 18px;
+  }
+  .b-footer {
+    padding: 8px 20px 24px;
+  }
+}
