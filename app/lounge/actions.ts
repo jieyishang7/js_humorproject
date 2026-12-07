@@ -98,10 +98,21 @@ async function askGemini(
     const text: string | undefined = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     if (response.ok && text) return { text, model };
 
-    console.error("Gemini request failed:", model, response.status, result?.error?.message);
-    if (response.status !== 404 && response.status !== 429) break;
+    lastGeminiError = `${model} ${response.status}: ${result?.error?.message ?? (text ? "" : "empty answer")}`.slice(0, 500);
+    console.error("Gemini request failed:", lastGeminiError);
+    // Busy or rate-limited: wait a moment and try the next model. Other errors (bad key, no credit) stop here.
+    if (![404, 429, 500, 503].includes(response.status)) break;
+    if (response.status !== 404) await new Promise((r) => setTimeout(r, 1200));
   }
   return null;
+}
+
+/** Last Gemini error, saved with failed chain logs so problems show up in the admin. */
+let lastGeminiError = "";
+
+function noteFailure(result: { output: string | null; logs: { response: string | null; ok: boolean }[] }) {
+  const last = result.logs.at(-1);
+  if (!result.output && last && !last.ok && !last.response && lastGeminiError) last.response = `ERROR ${lastGeminiError}`;
 }
 
 function geminiKey(): string {
@@ -229,6 +240,7 @@ async function recommendSpots(
       lastStepNote: formatNote(count, avoidTypes, originOf(about)),
     },
   );
+  noteFailure(result);
   const spots = result.output ? parseSpots(result.output).slice(0, count) : [];
   return { spots, model: result.model ?? "unknown", prompt: result.prompt, result };
 }
@@ -859,6 +871,7 @@ async function askForPlan(supabase: Client, userId: string, requestId: number | 
     ({ system, user, json, temperature, preferredModel }) => askGemini(apiKey, [{ text: user }], json, { system, temperature, preferredModel }),
     { slug: "plan-my-evening", vars: {}, fallbackPrompt: prompt },
   );
+  noteFailure(result);
   await saveChainLogs(supabase, userId, requestId, result);
   return parsePlan(result.output);
 }
