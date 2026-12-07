@@ -2230,3 +2230,6 @@ button.b-tile:hover svg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.b-logo-friend {
+  box-shadow: 0 2px 10px rgba(21, 21, 21, 0.08);
+}
