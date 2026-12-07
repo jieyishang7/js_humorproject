@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { IconBadge, PASTELS } from "@/components/Icon";
+import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { SpotCard } from "@/components/SpotCard";
 import { getCaptions, getEveningPlans, getMyRequests, getPlan, getSavedIds, getSpotRequests, parseSpot } from "@/lib/captions";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
@@ -51,7 +51,8 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
   for (const r of mine) counts.set(r.mood, (counts.get(r.mood) ?? 0) + 1);
   const [usualMood, usualCount] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
   const usual = usualCount >= 2 ? usualMood : null;
-  const recent = mine.slice(0, 6);
+  // Recent moods: newest 4, without repeats.
+  const recent = mine.filter((r, i) => mine.findIndex((m) => m.mood === r.mood) === i).slice(0, 4);
   const seed = Math.floor(Math.random() * 100000);
   const style = new Set((jar.get("sf_style")?.value ?? "").split(","));
   const waiting = list.filter((item) => !item.visited_at).length;
@@ -134,16 +135,15 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
             <ul className="b-recent">
               {recent.map((request, i) => {
                 const first = spots.find((c) => c.request_id === request.id);
-                const name = first ? parseSpot(first.content)?.name : null;
+                const spot = first ? parseSpot(first.content) : null;
                 return (
                   <li key={request.id}>
                     <Link href={`/lounge/r/${request.id}`} className="b-recent-item" style={{ background: PASTELS[i % PASTELS.length] }}>
-                      <IconBadge name="pin" size={40} />
+                      <IconBadge name={iconForType(spot?.type)} size={40} />
                       <span>
-                        <strong>“{request.mood}”</strong>
-                        {name && <span>{name} and more</span>}
+                        <strong>{request.mood}</strong>
+                        {spot && <span>{spot.name}</span>}
                       </span>
-                      <span aria-hidden="true">→</span>
                     </Link>
                   </li>
                 );
