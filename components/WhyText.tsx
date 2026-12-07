@@ -26,7 +26,6 @@ export function WhyText({ text, compact }: { text: string; compact: boolean }) {
   return (
     <div className="b-why" data-open={open || !compact}>
       <p ref={ref}>
-        <strong>Why it fits you · </strong>
         {text}
       </p>
       {compact && (overflows || open) && (
