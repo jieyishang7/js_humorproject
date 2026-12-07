@@ -90,18 +90,20 @@ export function ProfileForm({ from, defaults, submitLabel }: Props) {
             <p>Optional. Travel times are measured from here.</p>
           </div>
         </div>
-        <div className="b-area-chips" role="radiogroup" aria-label="Your area">
-          {[...AREAS, ...(defaults.current_area && !AREAS.includes(defaults.current_area) ? [defaults.current_area] : [])].map((area) => (
-            <label key={area} className="b-chip">
-              <input type="radio" name="current_area" value={area} defaultChecked={defaults.current_area === area} />
-              <span>{area}</span>
-            </label>
-          ))}
-          <label className="b-chip">
-            <input type="radio" name="current_area" value="" defaultChecked={!defaults.current_area} />
-            <span>Skip</span>
-          </label>
-        </div>
+        <label className="b-field">
+          <span className="sr-only">Your area</span>
+          <select name="current_area" defaultValue={defaults.current_area ?? ""} aria-invalid={Boolean(errors.current_area)}>
+            <option value="">Choose an area…</option>
+            {AREAS.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+            {defaults.current_area && !AREAS.includes(defaults.current_area) && (
+              <option value={defaults.current_area}>{defaults.current_area}</option>
+            )}
+          </select>
+        </label>
         {errors.current_area && <em className="b-field-error">{errors.current_area}</em>}
       </section>
 
