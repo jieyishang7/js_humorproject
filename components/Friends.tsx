@@ -95,6 +95,7 @@ const FRIENDS = {
     <>
       <path d="M8 42q1-24 24-25 23 1 24 25-24 9-48 0Z" fill="#FBF3E6" {...line} />
       <path d="M22 21q2 4 4 0M30 18q2 4 4 0M38 21q2 4 4 0" fill="none" {...line} />
+      <path d="M46 5h6l-6 7h6" fill="none" {...line} strokeWidth={2} />
       <Face x={32} y={33} mood="calm" />
     </>
   ),
