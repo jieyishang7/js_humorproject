@@ -70,7 +70,7 @@ export function MoodHome({
       <div className="b-bento">
         <button type="submit" name="mood" value="Somewhere quiet to clear my head: a walk, a slow cafe or a quiet museum" className="b-tile b-tile-hero">
           <span className="b-tile-head">
-            <span className="b-pill b-pill-white b-pill-line">Tonight&apos;s pick for you</span>
+            <span className="b-pill b-pill-white b-pill-line">Today&apos;s pick for you</span>
             <span className="b-round-arrow" aria-hidden="true">→</span>
           </span>
           <span className="b-tile-hero-face">

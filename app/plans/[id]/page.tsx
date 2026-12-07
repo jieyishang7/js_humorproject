@@ -11,12 +11,13 @@ export const metadata: Metadata = { title: "Your plan | Spot Finder NYC" };
 export const maxDuration = 60;
 
 const WHEN = [
-  ["tonight", "Tonight"],
-  ["saturday", "Saturday"],
-  ["sunday", "Sunday"],
+  ["now", "Right now"],
+  ["afternoon", "Afternoon"],
+  ["evening", "Evening"],
+  ["weekend", "Weekend"],
 ];
 
-/** One evening plan: stops in order with times and the travel between them. */
+/** One outing plan: stops in order with times and the travel between them. */
 export default async function EveningPlanPage({
   params,
   searchParams,
@@ -124,7 +125,7 @@ export default async function EveningPlanPage({
                   <legend className="sr-only">When?</legend>
                   {WHEN.map(([value, label]) => (
                     <label key={value}>
-                      <input type="radio" name="when" value={value} defaultChecked={value === (plan.when_label ?? "tonight")} />
+                      <input type="radio" name="when" value={value} defaultChecked={value === ({ tonight: "evening", saturday: "weekend", sunday: "weekend" }[plan.when_label ?? ""] ?? plan.when_label ?? "now")} />
                       <span>{label}</span>
                     </label>
                   ))}
@@ -132,7 +133,7 @@ export default async function EveningPlanPage({
                 <button type="submit" className="b-btn b-btn-ghost-dark b-btn-block">
                   Make a different plan
                 </button>
-                <PendingOverlay steps={["Rethinking your evening…", "Finding stops close together…", "Working out the timing…", "Almost there…"]} />
+                <PendingOverlay steps={["Rethinking your plan…", "Finding stops close together…", "Working out the timing…", "Almost there…"]} />
               </form>
             )}
             <form action={deleteEveningPlan}>

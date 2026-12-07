@@ -795,21 +795,26 @@ type PlanStop = import("@/lib/captions").PlanStop;
 type PlanAnswer = { title: string; stops: PlanStop[]; summary: { time?: string; spend?: string; travel?: string } };
 
 const WHEN: Record<string, string> = {
+  now: "starting right now (about an hour from now), at whatever time of day it is in New York",
+  afternoon: "this afternoon, starting around 1 pm",
+  evening: "this evening, starting around 5 pm",
+  weekend: "on a relaxed weekend day, starting around 11 am",
+  // older plans
   tonight: "this evening, starting around 5 pm",
-  saturday: "on Saturday afternoon into the evening",
-  sunday: "on a relaxed Sunday, starting around noon",
+  saturday: "on a relaxed weekend day, starting around 11 am",
+  sunday: "on a relaxed weekend day, starting around 11 am",
 };
 
 function planPrompt(mood: string, picks: Spot[], when: string, about: string, keep?: PlanStop[], replaceIndex?: number) {
   const list = picks.map((p) => `${p.name} (${p.type ?? "place"}, ${p.area})`).join("; ");
   return [
     "You plan outings in New York City for people who don't like deciding, or who are new to the city.",
-    `Mood: "${mood}". Timing: ${WHEN[when] ?? WHEN.tonight}.`,
+    `Mood: "${mood}". Timing: ${WHEN[when] ?? WHEN.now}. It is now ${new Date().toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", hour: "numeric", minute: "2-digit" })} in New York.`,
     about,
     keep && replaceIndex !== undefined
       ? `Here is the current plan: ${JSON.stringify(keep)}. Replace ONLY stop number ${replaceIndex + 1} ("${keep[replaceIndex]?.name}") with a different real place of a different kind that still fits the mood and is close to the stops before and after it. Keep the other stops exactly as they are, and update times and travel so they still flow.`
       : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so they can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
-    "Order the stops so the evening flows (outdoor while it's light, food later). Give realistic start times.",
+    "Order the stops so the outing flows (outdoor while it's light, food at meal times, check places are open then). Give realistic start times.",
     'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop)}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
   ]
     .filter(Boolean)
@@ -834,7 +839,7 @@ function parsePlan(text: string | null): PlanAnswer | null {
       }));
     if (stops.length < 2) return null;
     return {
-      title: short(data.title, 60) ?? "Your evening",
+      title: short(data.title, 60) ?? "Your outing",
       stops,
       summary: {
         time: short(data.summary?.time, 20),
@@ -861,7 +866,7 @@ async function askForPlan(supabase: Client, userId: string, requestId: number | 
 /** "Make it a plan": turn a mood's picks into an ordered evening. */
 export async function planEvening(formData: FormData) {
   const requestId = Number(formData.get("request_id"));
-  const when = String(formData.get("when") ?? "tonight");
+  const when = String(formData.get("when") ?? "now");
   const { supabase, user } = await requireUser();
 
   const { data: request } = await supabase.from("spot_requests").select("id, mood").eq("id", requestId).maybeSingle();
@@ -903,7 +908,7 @@ export async function swapPlanStop(formData: FormData) {
     supabase,
     user.id,
     plan.request_id,
-    planPrompt(request?.mood ?? "a nice evening", [], plan.when_label ?? "tonight", "", stops, index),
+    planPrompt(request?.mood ?? "a nice outing", [], plan.when_label ?? "now", "", stops, index),
   );
   if (!answer) redirect(`/plans/${plan.id}?error=The+AI+didn't+answer.+Try+again.`);
 
@@ -922,7 +927,7 @@ export async function replan(formData: FormData) {
   if (!plan?.request_id) redirect("/plans");
   const next = new FormData();
   next.set("request_id", String(plan.request_id));
-  next.set("when", when || plan.when_label || "tonight");
+  next.set("when", when || plan.when_label || "now");
   await planEvening(next);
 }
 

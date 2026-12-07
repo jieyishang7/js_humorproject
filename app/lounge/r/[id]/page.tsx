@@ -82,15 +82,16 @@ export default async function ResultsPage({
             <input type="hidden" name="request_id" value={request.id} />
             <div>
               <p className="b-tile-group">MAKE IT A PLAN</p>
-              <h2>Plan my evening</h2>
-              <p>The AI turns these into 2–3 nearby stops, in order, with times and the walk in between.</p>
+              <h2>Plan my outing</h2>
+              <p>Any time of day: the AI turns these into 2–3 nearby stops, in order, with times and the walk in between.</p>
             </div>
             <fieldset className="b-when">
               <legend className="sr-only">When?</legend>
               {[
-                ["tonight", "Tonight"],
-                ["saturday", "Saturday"],
-                ["sunday", "Sunday"],
+                ["now", "Right now"],
+                ["afternoon", "This afternoon"],
+                ["evening", "This evening"],
+                ["weekend", "Weekend"],
               ].map(([value, label], i) => (
                 <label key={value}>
                   <input type="radio" name="when" value={value} defaultChecked={i === 0} />

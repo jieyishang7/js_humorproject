@@ -7,9 +7,9 @@ import { getCurrentUser } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Plans | Spot Finder NYC" };
 
-const WHEN_LABEL: Record<string, string> = { tonight: "Tonight", saturday: "Saturday", sunday: "Sunday" };
+const WHEN_LABEL: Record<string, string> = { now: "Right now", afternoon: "Afternoon", evening: "Evening", weekend: "Weekend", tonight: "Evening", saturday: "Weekend", sunday: "Weekend" };
 
-/** Members-only: every "Plan my evening" route the user has made. */
+/** Members-only: every "Plan my outing" route the user has made. */
 export default async function PlansPage() {
   const { user } = await getCurrentUser();
   if (!user) redirect("/login");
@@ -32,7 +32,7 @@ export default async function PlansPage() {
           <div className="b-how">
             {[
               { icon: "sun" as const, title: "1. Pick a mood", text: "Tap a tile on Discover, like “Clear my head”." },
-              { icon: "route" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose Tonight, Saturday or Sunday." },
+              { icon: "route" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose when: right now, this afternoon, this evening or the weekend." },
               { icon: "walk" as const, title: "3. Just go", text: "Stops in order, with times and the walk in between. Swap any stop." },
             ].map((step, i) => (
               <div key={step.title} className="b-how-step" style={{ background: PASTELS[i] }}>

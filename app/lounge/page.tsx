@@ -59,9 +59,9 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
 
   const planCard = (
     <section className="b-tile b-tile-dark b-plan-tile">
-      <span className="b-sticker">New: Plan my evening</span>
+      <span className="b-sticker">New: Plan my outing</span>
       <div className="b-tile-head">
-        <h2>{latestPlan ? latestPlan.title : "Plan my evening"}</h2>
+        <h2>{latestPlan ? latestPlan.title : "Plan my outing"}</h2>
         {latestPlan && <span className="b-pill b-pill-lime">{latestPlan.stops.length} stops</span>}
       </div>
       {latestPlan ? (
@@ -74,7 +74,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           ))}
         </ol>
       ) : (
-        <p className="b-plan-tile-text">Pick a mood, then tap “Make it a plan”. The AI chains 2–3 nearby stops into an evening, with times and walking in between.</p>
+        <p className="b-plan-tile-text">Pick a mood, then tap “Make it a plan”. The AI chains 2–3 nearby stops into an outing, any time of day, with times and walking in between.</p>
       )}
       <Link href={latestPlan ? `/plans/${latestPlan.id}` : "/plans"} className="b-btn b-btn-lime b-btn-block">
         {latestPlan ? "Open plan" : "How it works"}
