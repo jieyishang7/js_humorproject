@@ -80,17 +80,13 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
           </div>
         </div>
 
-        <p className="b-why">
-          <strong>Why it fits you · </strong>
-          {spot.why}
-        </p>
+        <div className="b-why">
+          <p>
+            <strong>Why it fits you · </strong>
+            {spot.why}
+          </p>
+        </div>
 
-        {(spot.travel || spot.best) && (
-          <div className="b-facts">
-            {spot.travel && <span className="b-pill b-pill-white">{spot.travel}</span>}
-            {spot.best && <span className="b-pill b-pill-white">Best: {spot.best}</span>}
-          </div>
-        )}
 
         <div className="b-spot-actions">
           <VoteButtons captionId={caption.id} score={caption.score} myVote={caption.myVote} signedIn={signedIn} />

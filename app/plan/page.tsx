@@ -82,10 +82,9 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
                       {spot && (
                         <p className="b-spot-area">
                           {spot.area}
-                          {spot.travel ? ` · ${spot.travel}` : ""}
                         </p>
                       )}
-                      {spot && <p className="b-list-why">{spot.highlight ? `${spot.kind === "food" ? "Must try" : "Don't miss"}: ${spot.highlight}. ` : ""}{spot.best ? `Best: ${spot.best}.` : spot.why}</p>}
+                      {spot && <p className="b-list-why">{spot.highlight ? `${spot.kind === "food" ? "Must try" : "Don't miss"}: ${spot.highlight}. ` : ""}{spot.why}</p>}
                       <div className="b-spot-actions">
                         <VisitedButton captionId={item.caption_id} visited={Boolean(item.visited_at)} />
                         {spot && (

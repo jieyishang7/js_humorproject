@@ -2469,3 +2469,19 @@ button.b-tile:hover svg {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* "why it fits you": clamp the text itself so no half line peeks out */
+.b-why p {
+  margin: 0;
+}
+.b-spot[data-compact="true"] .b-why {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.b-spot[data-compact="true"] .b-why p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
