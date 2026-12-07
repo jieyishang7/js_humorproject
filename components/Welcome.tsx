@@ -25,6 +25,7 @@ export function Welcome({ error }: { error?: string }) {
           </div>
           <div className="b-welcome-foot">
             <div className="b-pip">
+              <span className="b-pip-bubble">Leave it to me. I know every corner of this city.</span>
               <Pigeon size={130} className="b-pip-bird" />
             </div>
           </div>
