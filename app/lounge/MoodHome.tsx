@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { IconBadge, type IconName } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
+import { heroFor } from "@/lib/moods";
 import { createSpotRequest } from "./actions";
+import { MoodTiles } from "./MoodTiles";
 
 const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] = [
   { label: "Tired", icon: "moon", fill: "#E5CCF4", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
@@ -11,14 +13,6 @@ const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] 
   { label: "Social", icon: "users", fill: "#F7D4E3", mood: "Feeling social: somewhere fun to go with friends" },
 ];
 
-const TILES: { group: string; label: string; icon: IconName; bg: string; ink: string; mood: string }[] = [
-  { group: "EXPLORE", label: "Hidden museums", icon: "museum", bg: "#E3F3A0", ink: "#4A5A12", mood: "Small, lesser-known museums or galleries worth the trip" },
-  { group: "WITH PEOPLE", label: "Cheap first date", icon: "heart", bg: "#F7D4E3", ink: "#7A2E50", mood: "Cheap first date" },
-  { group: "EAT & DRINK", label: "Late-night food", icon: "pizza", bg: "#F9E7A6", ink: "#6E5410", mood: "Late-night food after a deadline" },
-  { group: "WEATHER", label: "Rainy day", icon: "umbrella", bg: "#D3E6F6", ink: "#25507A", mood: "Rainy day: cozy indoor places, under $15" },
-  { group: "UNWIND", label: "Read somewhere cozy", icon: "book", bg: "#D6F0E0", ink: "#24603E", mood: "A cozy spot to read for a few hours" },
-  { group: "WITH PEOPLE", label: "Show my parents around", icon: "users", bg: "#E5CCF4", ink: "#5A3E70", mood: "Show my parents around" },
-];
 
 /**
  * The bento home. One form: the text box and every mood tile submit to the
@@ -27,10 +21,17 @@ const TILES: { group: string; label: string; icon: IconName; bg: string; ink: st
 export function MoodHome({
   firstName,
   side,
+  seed,
+  usual,
 }: {
   firstName: string;
   side: React.ReactNode;
+  /** Random seed from the server, so the shuffled tiles match after hydration. */
+  seed: number;
+  /** The user's most-asked mood, shown as "Your usual". */
+  usual: string | null;
 }) {
+  const hero = heroFor();
   return (
     <form action={createSpotRequest} className="b-home">
       <div className="b-home-top">
@@ -67,35 +68,25 @@ export function MoodHome({
         </div>
       </section>
 
-      <div className="b-bento">
-        <button type="submit" name="mood" value="Somewhere quiet to clear my head: a walk, a slow cafe or a quiet museum" className="b-tile b-tile-hero">
+      <div className="b-home-grid">
+        <button type="submit" name="mood" value={hero.mood} className="b-tile b-tile-hero">
           <span className="b-tile-head">
-            <span className="b-pill b-pill-white b-pill-line">Today&apos;s pick for you</span>
+            <span className="b-pill b-pill-white b-pill-line">{hero.when} · pick for you</span>
             <span className="b-round-arrow" aria-hidden="true">→</span>
           </span>
           <span className="b-tile-hero-face">
-            <IconBadge name="park" size={96} />
+            <IconBadge name={hero.icon} size={96} />
           </span>
           <span>
-            <span className="b-tile-group" style={{ color: "#5A3E70" }}>UNWIND</span>
-            <span className="b-tile-hero-title">Clear my head</span>
-            <span className="b-tile-hero-sub">A river walk, a slow café, a quiet museum.</span>
+            <span className="b-tile-group" style={{ color: "#5A3E70" }}>{hero.group.toUpperCase()}</span>
+            <span className="b-tile-hero-title">{hero.title}</span>
+            <span className="b-tile-hero-sub">{hero.sub}</span>
           </span>
         </button>
 
-        {TILES.map((t) => (
-          <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile" style={{ background: t.bg }}>
-            <IconBadge name={t.icon} size={48} />
-            <span>
-              <span className="b-tile-group" style={{ color: t.ink }}>
-                {t.group}
-              </span>
-              <span className="b-tile-label">{t.label}</span>
-            </span>
-          </button>
-        ))}
+        <MoodTiles seed={seed} usual={usual} />
 
-        {side}
+        <div className="b-home-side">{side}</div>
       </div>
 
       <PendingOverlay steps={["Reading your mood…", "Picking 3 different places…", "Checking travel times…", "Writing why you'll love them…", "Almost there…"]} />

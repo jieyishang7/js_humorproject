@@ -40,12 +40,19 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
   const [captions, everyone, mine, savedIds, plans, list, jar] = await Promise.all([
     getCaptions(user.id),
     getSpotRequests(8),
-    getMyRequests(user.id, 6),
+    getMyRequests(user.id, 40),
     getSavedIds(user.id),
     getEveningPlans(user.id),
     getPlan(user.id),
     cookies(),
   ]);
+  // "Your usual": the mood asked most often (at least twice).
+  const counts = new Map<string, number>();
+  for (const r of mine) counts.set(r.mood, (counts.get(r.mood) ?? 0) + 1);
+  const [usualMood, usualCount] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+  const usual = usualCount >= 2 ? usualMood : null;
+  const recent = mine.slice(0, 6);
+  const seed = Math.floor(Math.random() * 100000);
   const style = new Set((jar.get("sf_style")?.value ?? "").split(","));
   const waiting = list.filter((item) => !item.visited_at).length;
   const latestPlan = plans[0];
@@ -93,6 +100,8 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
 
         <MoodHome
           firstName={profile?.first_name ?? "there"}
+          seed={seed}
+          usual={usual}
           side={
             <>
               {planCard}
@@ -119,11 +128,11 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           </button>
         </form>
 
-        {mine.length > 0 && (
+        {recent.length > 0 && (
           <section className="b-section">
             <h2 className="b-h2">Your recent moods</h2>
             <ul className="b-recent">
-              {mine.map((request, i) => {
+              {recent.map((request, i) => {
                 const first = spots.find((c) => c.request_id === request.id);
                 const name = first ? parseSpot(first.content)?.name : null;
                 return (
