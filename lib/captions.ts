@@ -246,6 +246,8 @@ export type PlanStop = {
   what: string;
   price?: string;
   travel_next?: string;
+  /** Backup places for this slot, so ✕ Swap stop is instant. */
+  alternates?: { name: string; area: string; type: string; what: string; price?: string }[];
 };
 export type EveningPlan = {
   id: number;

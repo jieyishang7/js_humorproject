@@ -827,7 +827,38 @@ function planPrompt(mood: string, picks: Spot[], when: string, about: string, ke
       ? `Here is the current plan: ${JSON.stringify(keep)}. Replace ONLY stop number ${replaceIndex + 1} ("${keep[replaceIndex]?.name}") with a different real place of a different kind that still fits the mood and is close to the stops before and after it. Keep the other stops exactly as they are, and update times and travel so they still flow.`
       : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so they can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
     "Order the stops so the outing flows (outdoor while it's light, food at meal times, check places are open then). Give realistic start times.",
-    'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop)}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
+    'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop), "alternates": [2 other real places close by that could replace this stop at the same time, of a different kind, each {"name", "area", "type", "what", "price"}]}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function parseAlternates(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((a) => a && typeof a.name === "string")
+    .slice(0, 3)
+    .map((a: Record<string, unknown>) => ({
+      name: String(a.name).slice(0, 80),
+      area: short(a.area, 60) ?? "",
+      type: short(a.type, 24) ?? "Stop",
+      what: short(a.what, 200) ?? "",
+      price: short(a.price, 6),
+    }));
+}
+
+/** Ask for just one replacement stop (small answer, so it's quick). */
+function oneStopPrompt(mood: string, stops: PlanStop[], index: number) {
+  const before = stops[index - 1];
+  const after = stops[index + 1];
+  return [
+    "You help plan outings in New York City.",
+    `Mood: "${mood}". Replace this stop at ${stops[index].time}: "${stops[index].name}" (${stops[index].type}, ${stops[index].area}).`,
+    before ? `The stop before is ${before.name} in ${before.area}.` : "",
+    after ? `The stop after is ${after.name} in ${after.area}.` : "",
+    `Avoid: ${stops.map((s) => s.name).join("; ")}.`,
+    "Pick one real, open place of a different kind, close to the neighbouring stops.",
+    'Reply with JSON only: {"name", "area", "type" (1-2 words), "what" (one sentence, max 18 words), "price" ("Free"|"$"|"$$"|"$$$")}',
   ]
     .filter(Boolean)
     .join(" ");
@@ -848,6 +879,7 @@ function parsePlan(text: string | null): PlanAnswer | null {
         what: short(s.what, 200) ?? "",
         price: short(s.price, 6),
         travel_next: short(s.travel_next, 40),
+        alternates: parseAlternates(s.alternates),
       }));
     if (stops.length < 2) return null;
     return {
@@ -914,18 +946,40 @@ export async function swapPlanStop(formData: FormData) {
   const stops = plan.stops as PlanStop[];
   if (!Number.isInteger(index) || index < 0 || index >= stops.length) redirect(`/plans/${plan.id}`);
 
-  const { data: request } = plan.request_id
-    ? await supabase.from("spot_requests").select("mood").eq("id", plan.request_id).maybeSingle()
-    : { data: null };
-  const answer = await askForPlan(
-    supabase,
-    user.id,
-    plan.request_id,
-    planPrompt(request?.mood ?? "a nice outing", [], plan.when_label ?? "now", "", stops, index),
-  );
-  if (!answer) redirect(`/plans/${plan.id}?error=The+AI+didn't+answer.+Try+again.`);
+  const current = stops[index];
+  let next: PlanStop | null = null;
 
-  const { error } = await supabase.from("evening_plans").update({ stops: answer.stops, summary: answer.summary }).eq("id", plan.id);
+  // Fast path: use a backup place the AI suggested when the plan was made (no AI call).
+  const [backup, ...rest] = current.alternates ?? [];
+  if (backup) {
+    const { alternates: _drop, ...old } = current;
+    void _drop;
+    next = { ...backup, time: current.time, travel_next: current.travel_next, alternates: [...rest, { name: old.name, area: old.area, type: old.type, what: old.what, price: old.price }] };
+  } else {
+    // Older plans have no backups: ask for just one new stop.
+    const { data: request } = plan.request_id
+      ? await supabase.from("spot_requests").select("mood").eq("id", plan.request_id).maybeSingle()
+      : { data: null };
+    const apiKey = geminiKey();
+    const result = await runChain(
+      supabase,
+      ({ system, user: prompt, json, temperature, preferredModel }) => askGemini(apiKey, [{ text: prompt }], json, { system, temperature, preferredModel }),
+      { slug: "swap-plan-stop", vars: {}, fallbackPrompt: oneStopPrompt(request?.mood ?? "a nice outing", stops, index) },
+    );
+    noteFailure(result);
+    await saveChainLogs(supabase, user.id, plan.request_id, result);
+    let found: ReturnType<typeof parseAlternates>[number] | undefined;
+    try {
+      [found] = result.output ? parseAlternates([JSON.parse(result.output.replace(/^```(?:json)?|```$/g, "").trim())]) : [];
+    } catch {
+      found = undefined;
+    }
+    if (found) next = { ...found, time: current.time, travel_next: current.travel_next };
+  }
+  if (!next) redirect(`/plans/${plan.id}?error=The+AI+didn't+answer.+Try+again.`);
+
+  const updated = stops.map((s, i) => (i === index ? next! : s));
+  const { error } = await supabase.from("evening_plans").update({ stops: updated }).eq("id", plan.id);
   if (error) console.error("Updating plan failed:", error.message);
   revalidatePath(`/plans/${plan.id}`);
   redirect(`/plans/${plan.id}`);

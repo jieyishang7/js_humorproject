@@ -84,7 +84,7 @@ const TYPE_ICON: [RegExp, IconName][] = [
   [/market|shop|store|flea|mall/i, "market"],
   [/music|jazz|concert|club|comedy|theat|cinema|movie|show/i, "music"],
   [/activity|class|game|arcade|bowling|skat|spa|studio|experience/i, "ticket"],
-  [/food|restaurant|diner|pizza|deli|noodle|ramen|bbq|taco|bagel|eat|kitchen|hall/i, "food"],
+  [/food|restaurant|diner|deli|bbq|taco|burrito|mexican|italian|thai|indian|french|greek|sushi|bagel|eat|kitchen|hall|brunch|grill|bistro/i, "food"],
 ];
 
 /** Pick an icon for a place type ("Cafe", "Museum", ...). */
