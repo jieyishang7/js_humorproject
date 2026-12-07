@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { deleteEveningPlan, replan, swapPlanStop } from "@/app/lounge/actions";
+import { deleteEveningPlan, editPlan, replan, swapPlanStop } from "@/app/lounge/actions";
 import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { PendingOverlay, SubmitButton } from "@/components/PendingOverlay";
-import { getEveningPlan, mapsLink } from "@/lib/captions";
+import { getEveningPlan, getPlan, mapsLink, parseSpot } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Your plan | Spot Finder" };
@@ -30,6 +30,11 @@ export default async function EveningPlanPage({
   if (!user) redirect("/login");
   const plan = await getEveningPlan(Number(id));
   if (!plan) notFound();
+  // "Want to go" places from My list, to add into the plan.
+  const saved = (await getPlan(user.id))
+    .filter((item) => !item.visited_at)
+    .map((item) => ({ id: item.caption_id, spot: parseSpot(item.content) }))
+    .filter((item) => item.spot && !plan.stops.some((s) => s.name === item.spot!.name));
 
   const places = plan.stops.map((s) => `${s.name}, ${s.area}, New York`);
   const route =
@@ -87,11 +92,75 @@ export default async function EveningPlanPage({
                       </SubmitButton>
                       <PendingOverlay steps={["Swapping this stop…", "Finding something close by…", "Fixing the timing…"]} />
                     </form>
+                    <details className="b-edit">
+                      <summary>Edit</summary>
+                      <div className="b-edit-menu">
+                        <form action={editPlan} className="b-edit-time">
+                          <input type="hidden" name="plan_id" value={plan.id} />
+                          <input type="hidden" name="index" value={i} />
+                          <input type="hidden" name="op" value="time" />
+                          <label>
+                            <span className="sr-only">Time</span>
+                            <input name="time" defaultValue={stop.time} maxLength={12} />
+                          </label>
+                          <button type="submit" className="b-btn b-btn-dark b-btn-sm">Set time</button>
+                        </form>
+                        <div className="b-edit-row">
+                          {i > 0 && <EditButton planId={plan.id} index={i} op="up" label="↑ Earlier" />}
+                          {i < plan.stops.length - 1 && <EditButton planId={plan.id} index={i} op="down" label="↓ Later" />}
+                          {plan.stops.length > 1 && <EditButton planId={plan.id} index={i} op="remove" label="Remove" />}
+                        </div>
+                      </div>
+                    </details>
                   </div>
                 </div>
-                {i < plan.stops.length - 1 && <p className="b-travel">{stop.travel_next || "Short walk"}</p>}
+                {i < plan.stops.length - 1 && <p className="b-travel">{stop.travel_next || "Check the route in Maps"}</p>}
               </li>
             ))}
+            <li className="b-add-stop">
+              <form action={editPlan}>
+                <input type="hidden" name="plan_id" value={plan.id} />
+                <input type="hidden" name="op" value="add" />
+                <h2>Customize your plan</h2>
+                <p>Add a place from your list, or one you already have in mind.</p>
+                <div className="b-add-grid">
+                  <label className="b-field">
+                    <span>From My list</span>
+                    <select name="from_list" defaultValue="">
+                      <option value="">{saved.length ? "Choose a saved place…" : "Nothing saved yet"}</option>
+                      {saved.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.spot!.name}
+                          {item.spot!.area ? ` · ${item.spot!.area}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="b-field">
+                    <span>Or type a place</span>
+                    <input name="name" placeholder="e.g. Book Culture" maxLength={80} />
+                  </label>
+                  <label className="b-field">
+                    <span>Where</span>
+                    <select name="where" defaultValue="end">
+                      <option value="end">Add as last stop</option>
+                      {plan.stops.map((stop, i) => (
+                        <option key={i} value={i}>
+                          Replace stop {i + 1} ({stop.name})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="b-field">
+                    <span>Time</span>
+                    <input name="time" placeholder="7:30 PM" maxLength={12} />
+                  </label>
+                </div>
+                <button type="submit" className="b-btn b-btn-dark">
+                  Add to plan
+                </button>
+              </form>
+            </li>
           </ol>
 
           <aside className="b-glance">
@@ -146,5 +215,18 @@ export default async function EveningPlanPage({
         </div>
       </div>
     </main>
+  );
+}
+
+function EditButton({ planId, index, op, label }: { planId: number; index: number; op: string; label: string }) {
+  return (
+    <form action={editPlan}>
+      <input type="hidden" name="plan_id" value={planId} />
+      <input type="hidden" name="index" value={index} />
+      <input type="hidden" name="op" value={op} />
+      <button type="submit" className="b-btn b-btn-outline b-btn-sm">
+        {label}
+      </button>
+    </form>
   );
 }

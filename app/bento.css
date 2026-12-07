@@ -2285,3 +2285,87 @@ button.b-tile:hover svg {
 .b-plan-tile2 .b-btn {
   margin-top: auto;
 }
+
+/* plan: edit + customize */
+.b-edit {
+  position: relative;
+}
+.b-edit summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-align: right;
+}
+.b-edit summary::-webkit-details-marker {
+  display: none;
+}
+.b-edit-menu {
+  position: absolute;
+  right: 0;
+  top: 28px;
+  z-index: 5;
+  width: 250px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1.5px solid var(--b-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.b-edit-time {
+  display: flex;
+  gap: 8px;
+}
+.b-edit-time input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e2e6;
+  font: inherit;
+  font-size: 14px;
+}
+.b-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.b-add-stop {
+  margin-top: 18px;
+}
+.b-add-stop form {
+  border-radius: 28px;
+  border: 1.5px dashed #b9b9c2;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.b-add-stop h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.b-add-stop p {
+  margin: 0;
+  color: var(--b-muted);
+}
+.b-add-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.b-add-grid input,
+.b-add-grid select {
+  background-color: var(--b-gray);
+}
+@media (max-width: 640px) {
+  .b-add-grid {
+    grid-template-columns: 1fr;
+  }
+}

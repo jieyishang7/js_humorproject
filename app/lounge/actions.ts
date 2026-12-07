@@ -1005,3 +1005,68 @@ export async function deleteEveningPlan(formData: FormData) {
   revalidatePath("/plans");
   redirect("/plans");
 }
+
+/* ------------------------------------------------------------------
+   Customize a plan: move, remove, retime, or add a stop
+   (from My list or typed in). No AI needed, so it's instant.
+   ------------------------------------------------------------------ */
+export async function editPlan(formData: FormData) {
+  const planId = Number(formData.get("plan_id"));
+  const op = String(formData.get("op") ?? "");
+  const index = Number(formData.get("index"));
+  const { supabase } = await requireUser();
+
+  const { data: plan } = await supabase.from("evening_plans").select("id, stops").eq("id", planId).maybeSingle();
+  if (!plan) redirect("/plans?error=That+plan+no+longer+exists.");
+  const stops = [...(plan.stops as PlanStop[])];
+  const valid = Number.isInteger(index) && index >= 0 && index < stops.length;
+  // Travel between stops is no longer known once the order changes.
+  const clearTravel = (...at: number[]) => at.forEach((i) => stops[i] && (stops[i] = { ...stops[i], travel_next: "" }));
+
+  if (op === "up" && valid && index > 0) {
+    [stops[index - 1], stops[index]] = [stops[index], stops[index - 1]];
+    [stops[index - 1].time, stops[index].time] = [stops[index].time, stops[index - 1].time];
+    clearTravel(index - 2, index - 1, index);
+  } else if (op === "down" && valid && index < stops.length - 1) {
+    [stops[index + 1], stops[index]] = [stops[index], stops[index + 1]];
+    [stops[index + 1].time, stops[index].time] = [stops[index].time, stops[index + 1].time];
+    clearTravel(index - 1, index, index + 1);
+  } else if (op === "remove" && valid && stops.length > 1) {
+    stops.splice(index, 1);
+    clearTravel(index - 1);
+  } else if (op === "time" && valid) {
+    const time = String(formData.get("time") ?? "").trim().slice(0, 12);
+    if (time) stops[index] = { ...stops[index], time };
+  } else if (op === "add") {
+    const fromList = String(formData.get("from_list") ?? "");
+    let stop: PlanStop | null = null;
+    if (fromList) {
+      const { data: caption } = await supabase.from("captions").select("content").eq("id", Number(fromList)).maybeSingle();
+      const spot = caption ? parseSpots(caption.content)[0] : undefined;
+      if (spot) stop = { time: "", name: spot.name, area: spot.area, type: spot.type ?? "Stop", what: spot.why, price: spot.price };
+    } else {
+      const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+      const area = String(formData.get("area") ?? "").trim().slice(0, 60);
+      if (name) stop = { time: "", name, area, type: "Your pick", what: String(formData.get("note") ?? "").trim().slice(0, 200) };
+    }
+    if (!stop) redirect(`/plans/${plan.id}?error=Pick+a+place+from+your+list+or+type+a+name.`);
+    stop.time = String(formData.get("time") ?? "").trim().slice(0, 12) || "Anytime";
+    const where = String(formData.get("where") ?? "end");
+    if (where === "end") {
+      clearTravel(stops.length - 1);
+      stops.push(stop);
+    } else {
+      const at = Number(where);
+      if (Number.isInteger(at) && at >= 0 && at < stops.length) {
+        stop.time = String(formData.get("time") ?? "").trim().slice(0, 12) || stops[at].time;
+        stops[at] = stop;
+        clearTravel(at - 1, at);
+      }
+    }
+  }
+
+  const { error } = await supabase.from("evening_plans").update({ stops }).eq("id", plan.id);
+  if (error) console.error("Editing plan failed:", error.message);
+  revalidatePath(`/plans/${plan.id}`);
+  redirect(`/plans/${plan.id}`);
+}
