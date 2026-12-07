@@ -9,7 +9,6 @@ export function Welcome({ error }: { error?: string }) {
       <div className="b-panel b-welcome">
         <section className="b-welcome-hero">
           <div className="b-welcome-faces" aria-hidden="true">
-            <IconBadge name="dumpling" bg="#D3E6F6" size={60} />
             <IconBadge name="pizza" bg="#F9E7A6" size={60} />
             <IconBadge name="hotdog" bg="#F7D4E3" size={60} />
             <IconBadge name="cafe" bg="#D6F0E0" size={60} />
