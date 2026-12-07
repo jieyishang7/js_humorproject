@@ -131,7 +131,7 @@ function formatNote(count: number, avoidTypes: string[] = [], origin = "Midtown 
     '"best" (best time to go, max 4 words, e.g. "Weekday mornings"),',
     '"kind" ("food" if the main reason to go is eating or drinking, otherwise "see"),',
     '"highlight" (2-6 words: the one dish or drink to order when kind is food, or the one thing not to miss when kind is see).',
-    count > 1 ? "Every place must be a DIFFERENT type (for example a park, a cafe and a museum), not three of the same kind." : "",
+    count > 1 ? "Every place must be a DIFFERENT type (for example a park, a cafe and a museum), not three of the same kind. If the mood is clearly about one thing (like dessert or late-night food), keep to that but vary the kind (for example a bakery, an ice cream shop and a dessert cafe)." : "",
     avoidTypes.length ? `Prefer a type different from: ${avoidTypes.join(", ")}.` : "",
   ]
     .filter(Boolean)
