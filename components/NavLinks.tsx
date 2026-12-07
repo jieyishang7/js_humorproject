@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 const SIGNED_IN = [
   { href: "/lounge", label: "Find a spot" },
-  { href: "/everyone", label: "Everyone" },
-  { href: "/plans", label: "Plans" },
+  { href: "/everyone", label: "Get inspired" },
+  { href: "/plans", label: "Make a plan" },
   { href: "/plan", label: "My list" },
 ];
 

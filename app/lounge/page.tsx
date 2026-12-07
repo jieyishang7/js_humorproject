@@ -39,7 +39,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
 
   const [captions, everyone, mine, savedIds, plans, list, jar] = await Promise.all([
     getCaptions(user.id),
-    getSpotRequests(8),
+    getSpotRequests(300),
     getMyRequests(user.id, 40),
     getSavedIds(user.id),
     getEveningPlans(user.id),
@@ -59,11 +59,24 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
   const latestPlan = plans[0];
   const spots = captions.filter((c) => c.request_id !== null && !c.hidden);
 
-  // Community feed: the best-liked pick of each recent mood (everyone's, like before).
-  const feed = everyone
-    .map((request) => ({ request, top: spots.find((c) => c.request_id === request.id) }))
-    .filter((row) => row.top)
-    .slice(0, 6);
+  // Highlights: the most-loved picks from other people's moods (one per place, best first).
+  const moodOf = new Map(everyone.map((r) => [r.id, r]));
+  const seen = new Set<string>();
+  const feed = spots
+    .filter((c) => c.score > 0)
+    .filter((c) => {
+      const request = moodOf.get(c.request_id!);
+      return request && request.author_id !== user.id;
+    })
+    .sort((a, b) => b.score - a.score || b.created_at.localeCompare(a.created_at))
+    .filter((c) => {
+      const name = parseSpot(c.content)?.name ?? c.content;
+      if (seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    })
+    .slice(0, 6)
+    .map((top) => ({ request: moodOf.get(top.request_id!)!, top }));
 
   const planCard = (
     <section className="b-tile b-plan-tile2">
@@ -159,11 +172,11 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           <section className="b-section">
             <div className="b-section-head">
               <div>
-                <h2 className="b-h2">Picks from everyone</h2>
-                <p className="b-sub-sm">What other people asked. ♥ the picks that look good.</p>
+                <h2 className="b-h2">Highlights from other people</h2>
+                <p className="b-sub-sm">The most-loved picks right now. ♥ the ones you like too.</p>
               </div>
               <Link href="/everyone" className="b-btn b-btn-outline b-btn-sm">
-                See all →
+                Get inspired →
               </Link>
             </div>
             <div className="b-feed">
