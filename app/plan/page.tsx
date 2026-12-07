@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { PlanButton } from "@/components/PlanButton";
+import { SurprisePick } from "@/components/SurprisePick";
 import { VisitedButton } from "@/components/VisitedButton";
 import { getPlan, mapsLink, parseSpot } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
@@ -20,8 +21,11 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
   const been = list.filter((item) => item.visited_at);
   const showBeen = tab === "been";
   const items = showBeen ? been : want;
-  const surprise = want.length ? want[Math.floor(Math.random() * want.length)] : null;
-  const surpriseSpot = surprise ? parseSpot(surprise.content) : null;
+  const picks = want
+    .map((item) => parseSpot(item.content))
+    .filter((spot) => spot !== null)
+    .map((spot) => ({ name: spot!.name, area: spot!.area, maps: mapsLink(spot!) }));
+  const start = picks.length ? Math.floor(Math.random() * picks.length) : 0;
 
   return (
     <main className="b-page">
@@ -103,17 +107,8 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
           <aside className="b-surprise">
             <IconBadge name="dice" size={60} />
             <h2>Free this weekend?</h2>
-            {surpriseSpot ? (
-              <>
-                <p>Can&apos;t choose? We picked one from your list:</p>
-                <p className="b-surprise-pick">{surpriseSpot.name}</p>
-                <a className="b-btn b-btn-dark b-btn-block" href={mapsLink(surpriseSpot)} target="_blank" rel="noopener noreferrer">
-                  Let&apos;s go ↗
-                </a>
-                <a href={`/plan?s=${surprise!.caption_id}`} className="b-btn b-btn-ghost b-btn-block">
-                  Surprise me again
-                </a>
-              </>
+            {picks.length ? (
+              <SurprisePick picks={picks} start={start} />
             ) : (
               <>
                 <p>Save a few places and we&apos;ll pick one for you when you can&apos;t decide.</p>

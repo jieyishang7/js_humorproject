@@ -2369,3 +2369,9 @@ button.b-tile:hover svg {
     grid-template-columns: 1fr;
   }
 }
+.b-surprise-pick small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--b-muted);
+}
