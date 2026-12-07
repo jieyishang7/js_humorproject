@@ -25,7 +25,20 @@ export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
 
   const tiles = useMemo(() => {
     const pool = group === "All" ? MOOD_IDEAS : MOOD_IDEAS.filter((m) => m.group === group);
-    return shuffled(pool, seed + round * 7919).slice(0, 6);
+    // Prefer six different characters, so the grid doesn't show two suns.
+    const picked: typeof pool = [];
+    const icons = new Set<string>();
+    for (const idea of shuffled(pool, seed + round * 7919)) {
+      if (picked.length === 6) break;
+      if (icons.has(idea.icon)) continue;
+      icons.add(idea.icon);
+      picked.push(idea);
+    }
+    for (const idea of shuffled(pool, seed + round * 7919)) {
+      if (picked.length === 6) break;
+      if (!picked.includes(idea)) picked.push(idea);
+    }
+    return picked;
   }, [group, round, seed]);
 
   return (

@@ -2485,3 +2485,15 @@ button.b-tile:hover svg {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* chip row fits on one line more often */
+.b-groups {
+  gap: 4px;
+}
+.b-group {
+  padding: 7px 12px;
+  font-size: 13.5px;
+}
+.b-group:focus-visible {
+  outline: 2px solid var(--b-sky);
+  outline-offset: 1px;
+}
