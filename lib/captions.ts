@@ -103,13 +103,13 @@ export async function getUploads(): Promise<Upload[]> {
 export type SpotRequest = { id: number; mood: string; created_at: string; author_id?: string };
 
 /** Recent "what are you in the mood for?" requests, newest first. */
-export async function getSpotRequests(limit = 30): Promise<SpotRequest[]> {
+export async function getSpotRequests(limit = 30, offset = 0): Promise<SpotRequest[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("spot_requests")
-    .select("id, mood, created_at")
+    .select("id, mood, created_at, author_id")
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .range(offset, offset + limit - 1);
 
   if (error) {
     console.error("Could not load spot requests:", error.message);

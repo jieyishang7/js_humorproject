@@ -2375,3 +2375,65 @@ button.b-tile:hover svg {
   font-weight: 500;
   color: var(--b-muted);
 }
+
+/* everyone feed */
+.b-everyone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #ececea;
+}
+.b-everyone-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.b-everyone-head a {
+  text-decoration: none;
+}
+.b-everyone-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.b-everyone-head a:hover h2 {
+  text-decoration: underline;
+}
+.b-pager {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* home, lighter: feelings as small chips under the subtitle; shuffle in the chip row */
+.b-feelings-inline {
+  margin-top: 14px;
+  align-items: center;
+  gap: 8px;
+}
+.b-feelings-inline .b-feelings-q {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--b-muted);
+  margin-right: 2px;
+}
+.b-feeling-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--b-ink);
+  cursor: pointer;
+}
+.b-feeling-chip:hover {
+  filter: brightness(0.95);
+}
+.b-shuffle {
+  background: #fff;
+  border: 1.5px solid var(--b-ink);
+  color: var(--b-ink);
+}

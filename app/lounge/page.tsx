@@ -158,8 +158,13 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
         {feed.length > 0 && (
           <section className="b-section">
             <div className="b-section-head">
-              <h2 className="b-h2">Picks from everyone</h2>
-              <p className="b-sub-sm">Other people&apos;s moods. ♥ the picks that look good.</p>
+              <div>
+                <h2 className="b-h2">Picks from everyone</h2>
+                <p className="b-sub-sm">What other people asked. ♥ the picks that look good.</p>
+              </div>
+              <Link href="/everyone" className="b-btn b-btn-outline b-btn-sm">
+                See all →
+              </Link>
             </div>
             <div className="b-feed">
               {feed.map(({ request, top }, i) => (

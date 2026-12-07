@@ -19,14 +19,14 @@ function shuffled<T>(items: T[], seed: number) {
 }
 
 /** Mood tiles from a big pool: filter by group, or shuffle for new ideas. Each tile submits the form. */
-export function MoodTiles({ seed, usual }: { seed: number; usual: string | null }) {
+export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
   const [group, setGroup] = useState<MoodGroup | "All">("All");
   const [round, setRound] = useState(0);
 
   const tiles = useMemo(() => {
     const pool = group === "All" ? MOOD_IDEAS : MOOD_IDEAS.filter((m) => m.group === group);
-    return shuffled(pool, seed + round * 7919).slice(0, usual && group === "All" ? 5 : 6);
-  }, [group, round, seed, usual]);
+    return shuffled(pool, seed + round * 7919).slice(0, 6);
+  }, [group, round, seed]);
 
   return (
     <div className="b-tiles-wrap">
@@ -37,24 +37,13 @@ export function MoodTiles({ seed, usual }: { seed: number; usual: string | null 
               {g}
             </button>
           ))}
+          <button type="button" className="b-group b-shuffle" onClick={() => setRound((r) => r + 1)} aria-label="Shuffle ideas">
+            ↻ Shuffle
+          </button>
         </div>
-        <button type="button" className="b-btn b-btn-outline b-btn-sm" onClick={() => setRound((r) => r + 1)}>
-          Shuffle ideas
-        </button>
       </div>
 
       <div className="b-tiles">
-        {usual && group === "All" && (
-          <button type="submit" name="mood" value={usual} className="b-tile b-tile-usual">
-            <IconBadge name="heart" size={48} />
-            <span>
-              <span className="b-tile-group" style={{ color: "#55555E" }}>
-                YOUR USUAL
-              </span>
-              <span className="b-tile-label">“{usual}”</span>
-            </span>
-          </button>
-        )}
         {tiles.map((t) => {
           const style = GROUP_STYLE[t.group];
           return (

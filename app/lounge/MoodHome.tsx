@@ -43,6 +43,14 @@ export function MoodHome({
             </svg>
           </h1>
           <p className="b-sub">Tap a mood, tap an idea, or just tell us. We&apos;ll pick three different places.</p>
+          <div className="b-feelings-row b-feelings-inline" aria-label="How are you feeling?">
+            <span className="b-feelings-q">Feeling</span>
+            {FEELINGS.map((f) => (
+              <button key={f.label} type="submit" name="mood" value={f.mood} className="b-feeling-chip" style={{ background: f.fill }}>
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
         <label className="b-search">
           <span className="sr-only">Describe your mood</span>
@@ -53,20 +61,6 @@ export function MoodHome({
         </label>
       </div>
 
-      <section className="b-feelings" aria-label="How are you feeling?">
-        <span className="b-feelings-q">How are you feeling right now?</span>
-        <div className="b-feelings-row">
-          {FEELINGS.map((f) => (
-            <button key={f.label} type="submit" name="mood" value={f.mood} className="b-feeling">
-              <span className="b-feeling-bar" style={{ background: f.fill }} aria-hidden="true" />
-              <span>
-                <small>Feeling</small>
-                {f.label}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
 
       <div className="b-home-grid">
         <button type="submit" name="mood" value={hero.mood} className="b-tile b-tile-hero">
