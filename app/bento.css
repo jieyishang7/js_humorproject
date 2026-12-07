@@ -1782,3 +1782,33 @@ button.b-tile:hover svg {
   background: var(--b-gray);
   box-shadow: none;
 }
+
+/* phones: logo + Sign in on one line, links underneath */
+@media (max-width: 640px) {
+  .b-header-inner {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .b-header-left {
+    gap: 10px 16px;
+  }
+  .b-logo {
+    font-size: 20px;
+    gap: 10px;
+  }
+  .b-logo-mark {
+    width: 38px;
+    height: 38px;
+  }
+  .b-nav-link,
+  .b-nav-link:hover {
+    font-size: 15px;
+  }
+  .b-account .b-btn {
+    height: 40px;
+    padding: 0 16px;
+  }
+  .b-pip-bubble {
+    margin-bottom: 60px;
+  }
+}
