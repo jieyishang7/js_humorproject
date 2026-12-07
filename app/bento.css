@@ -2437,3 +2437,35 @@ button.b-tile:hover svg {
   border: 1.5px solid var(--b-ink);
   color: var(--b-ink);
 }
+
+/* equal-height cards: same row = same height, buttons line up at the bottom */
+.b-results,
+.b-feed {
+  align-items: stretch;
+}
+.b-feed-item {
+  height: 100%;
+}
+.b-feed-item .b-spot,
+.b-results > .b-spot {
+  flex: 1;
+  height: 100%;
+}
+.b-spot-body {
+  flex: 1;
+}
+.b-spot-body .b-spot-actions {
+  margin-top: auto;
+}
+.b-spot[data-compact="true"] .b-why {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.b-spot-title h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
