@@ -37,14 +37,15 @@ export function Welcome({ error }: { error?: string }) {
 
         <div className="b-welcome-side">
           <section className="b-signin">
-            <p className="b-signin-label">Members only</p>
-            <h2>Sign in to ask the AI for spots, see everyone&apos;s picks, and like your favorites.</h2>
+            <h2>Sign in to start</h2>
+            <p>Use your Google account. New here? Your profile is created automatically.</p>
             {error && (
               <p className="b-notice" role="alert">
                 {error}
               </p>
             )}
-            <GoogleSignInButton label="Sign in with Google" />
+            <GoogleSignInButton />
+            <p className="b-fine">We only use your name, email and the details you choose to share.</p>
           </section>
           <div className="b-benefit" style={{ background: "#E3F3A0" }}>
             <IconBadge name="sparkles" size={44} />
