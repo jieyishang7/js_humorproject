@@ -7,7 +7,7 @@ import { VisitedButton } from "@/components/VisitedButton";
 import { getPlan, mapsLink, parseSpot } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "My list | Spot Finder NYC" };
+export const metadata: Metadata = { title: "My list | Spot Finder" };
 
 /** Members-only: saved spots, split into "Want to go" and "Been there". */
 export default async function MyListPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {

@@ -8,7 +8,7 @@ import { getCaptions, getSavedIds, getSpotRequest, parseSpot } from "@/lib/capti
 import { getCurrentUser } from "@/lib/profile";
 import { moreSpots, planEvening, suggestAnotherSpot } from "../../actions";
 
-export const metadata: Metadata = { title: "Your picks | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Your picks | Spot Finder" };
 // Swapping or planning waits for the AI; give it room.
 export const maxDuration = 60;
 

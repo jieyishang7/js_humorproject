@@ -7,7 +7,7 @@ import { PendingOverlay, SubmitButton } from "@/components/PendingOverlay";
 import { getEveningPlan, mapsLink } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "Your plan | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Your plan | Spot Finder" };
 export const maxDuration = 60;
 
 const WHEN = [

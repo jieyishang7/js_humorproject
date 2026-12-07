@@ -9,7 +9,7 @@ import { getCurrentUser, isProfileComplete } from "@/lib/profile";
 import { saveStyle } from "./actions";
 import { MoodHome, MyListTile } from "./MoodHome";
 
-export const metadata: Metadata = { title: "Discover | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Discover | Spot Finder" };
 
 const STYLE_PAIRS = [
   [

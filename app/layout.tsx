@@ -8,7 +8,7 @@ const display = Outfit({ subsets: ["latin"], variable: "--font-display" });
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Spot Finder NYC",
+  title: "Spot Finder",
   description: "Don't know where to go? Tap a mood and the AI picks three different NYC places for you.",
 };
 
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         {children}
         <footer className="b-footer">
-          <span>Spot Finder NYC · The Humor Project</span>
+          <span>Spot Finder · The Humor Project</span>
           <span>AI picks. Community votes.</span>
         </footer>
       </body>

@@ -5,7 +5,7 @@ import { IconBadge, PASTELS } from "@/components/Icon";
 import { getEveningPlans } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "Plans | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Plans | Spot Finder" };
 
 const WHEN_LABEL: Record<string, string> = { now: "Right now", afternoon: "Afternoon", evening: "Evening", weekend: "Weekend", tonight: "Evening", saturday: "Weekend", sunday: "Weekend" };
 

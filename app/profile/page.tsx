@@ -6,7 +6,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { getEveningPlans, getMyRequests, getPlan } from "@/lib/captions";
 import { displayName, getCurrentUser, initials } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "Your profile | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Your profile | Spot Finder" };
 
 export default async function ProfilePage() {
   const { user, profile } = await getCurrentUser();

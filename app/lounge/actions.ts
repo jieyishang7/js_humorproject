@@ -112,7 +112,7 @@ function geminiKey(): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Spot Finder NYC: mood in, AI place recommendations out, members vote. */
+/* Spot Finder: mood in, AI place recommendations out, members vote. */
 /* ------------------------------------------------------------------ */
 
 type Spot = import("@/lib/captions").Spot;

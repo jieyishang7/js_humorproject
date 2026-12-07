@@ -6,7 +6,7 @@ import { Pigeon } from "@/components/Pigeon";
 import { ProfileForm } from "@/components/ProfileForm";
 import { getCurrentUser, initials, isProfileComplete } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "Welcome | Spot Finder NYC" };
+export const metadata: Metadata = { title: "Welcome | Spot Finder" };
 
 /** Shown right after the first sign-in, until first and last name are filled in. */
 export default async function WelcomePage() {
