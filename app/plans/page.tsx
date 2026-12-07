@@ -31,9 +31,9 @@ export default async function PlansPage() {
         {plans.length === 0 ? (
           <div className="b-how">
             {[
-              { icon: "sun" as const, title: "1. Pick a mood", text: "Tap a tile on Discover, like “Clear my head”." },
+              { icon: "sun" as const, title: "1. Pick a mood", text: "On Find a spot, tap a mood or an idea, like “Clear my head”." },
               { icon: "route" as const, title: "2. Make it a plan", text: "Under your 3 picks, choose when: right now, this afternoon, this evening or the weekend." },
-              { icon: "walk" as const, title: "3. Just go", text: "Stops in order, with times and the walk in between. Swap any stop." },
+              { icon: "dice" as const, title: "3. Make it yours", text: "Don't like a stop? Customize your plan: pick a place from your list, or let the AI shuffle in a new one." },
             ].map((step, i) => (
               <div key={step.title} className="b-how-step" style={{ background: PASTELS[i] }}>
                 <IconBadge name={step.icon} size={56} />
