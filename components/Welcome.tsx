@@ -55,7 +55,7 @@ export function Welcome({ error }: { error?: string }) {
           <div className="b-benefit" style={{ background: "#F7D4E3" }}>
             <IconBadge name="dice" size={44} />
             <p>
-              <strong>Not feeling it?</strong> Swap one pick, or get 3 new ones. ♥ the good ones so others find them too
+              <strong>Not feeling it?</strong> Swap one pick, or get 3 new ones. Love a place? Rate it with a ♥ so others can find it too
             </p>
           </div>
           <div className="b-benefit" style={{ background: "#D3E6F6" }}>
