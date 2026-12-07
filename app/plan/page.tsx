@@ -111,7 +111,7 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
                   Let&apos;s go ↗
                 </a>
                 <a href={`/plan?s=${surprise!.caption_id}`} className="b-btn b-btn-ghost b-btn-block">
-                  🎲 Surprise me again
+                  Surprise me again
                 </a>
               </>
             ) : (

@@ -87,8 +87,8 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
 
         {(spot.travel || spot.best) && (
           <div className="b-facts">
-            {spot.travel && <span className="b-pill b-pill-white">🚇 {spot.travel}</span>}
-            {spot.best && <span className="b-pill b-pill-white">🕓 {spot.best}</span>}
+            {spot.travel && <span className="b-pill b-pill-white">{spot.travel}</span>}
+            {spot.best && <span className="b-pill b-pill-white">Best: {spot.best}</span>}
           </div>
         )}
 

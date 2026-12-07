@@ -89,7 +89,7 @@ export default async function EveningPlanPage({
                     </form>
                   </div>
                 </div>
-                {i < plan.stops.length - 1 && <p className="b-travel">🚶 {stop.travel_next || "Short walk"}</p>}
+                {i < plan.stops.length - 1 && <p className="b-travel">{stop.travel_next || "Short walk"}</p>}
               </li>
             ))}
           </ol>

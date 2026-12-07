@@ -13,16 +13,16 @@ export const metadata: Metadata = { title: "Discover | Spot Finder NYC" };
 
 const STYLE_PAIRS = [
   [
-    { value: "quiet", label: "🤫 Quiet" },
-    { value: "lively", label: "🎉 Lively" },
+    { value: "quiet", label: "Quiet" },
+    { value: "lively", label: "Lively" },
   ],
   [
-    { value: "indoor", label: "🏠 Indoor" },
-    { value: "outdoor", label: "🌳 Outdoor" },
+    { value: "indoor", label: "Indoor" },
+    { value: "outdoor", label: "Outdoor" },
   ],
   [
-    { value: "cheap", label: "💸 Cheap" },
-    { value: "splurge", label: "✨ Treat myself" },
+    { value: "cheap", label: "Cheap" },
+    { value: "splurge", label: "Treat myself" },
   ],
 ];
 

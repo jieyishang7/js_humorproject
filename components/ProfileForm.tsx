@@ -116,7 +116,7 @@ export function ProfileForm({ from, defaults, submitLabel }: Props) {
           </div>
         </div>
         <label className="b-field">
-          <span>☕ Your favorite hangout</span>
+          <span>Your favorite hangout</span>
           <input
             name="favorite_spot"
             defaultValue={defaults.favorite_spot ?? ""}
@@ -127,7 +127,7 @@ export function ProfileForm({ from, defaults, submitLabel }: Props) {
           {errors.favorite_spot && <em className="b-field-error">{errors.favorite_spot}</em>}
         </label>
         <label className="b-field">
-          <span>✨ Your vibe in one line</span>
+          <span>Your vibe in one line</span>
           <input
             name="tagline"
             defaultValue={defaults.tagline ?? ""}
@@ -138,7 +138,7 @@ export function ProfileForm({ from, defaults, submitLabel }: Props) {
           {errors.tagline && <em className="b-field-error">{errors.tagline}</em>}
         </label>
         <label className="b-field">
-          <span>🌍 Cities you&apos;ve been to</span>
+          <span>Cities you&apos;ve been to</span>
           <input
             name="cities_visited"
             defaultValue={defaults.cities_visited ?? ""}
