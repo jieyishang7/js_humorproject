@@ -1660,3 +1660,41 @@ button.b-tile:hover svg {
   width: 86%;
   height: 86%;
 }
+
+/* sign-in card: white, "Members only" (like the original strip) */
+.b-signin {
+  background: #fff;
+  color: var(--b-ink);
+  border: 1px solid #ececea;
+  box-shadow: 0 6px 24px rgba(21, 21, 21, 0.06);
+  gap: 14px;
+}
+.b-signin-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #7a7a82 !important;
+}
+.b-signin h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--b-ink);
+}
+.b-signin .btn-google {
+  align-self: flex-start;
+  width: auto;
+  height: 52px;
+  padding: 0 26px;
+  background: #fff;
+  color: var(--b-ink);
+  border: 1px solid #f0f0ee;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(21, 21, 21, 0.08);
+  font-size: 17px;
+  font-weight: 600;
+}
+.b-signin .btn-google:hover {
+  box-shadow: 0 8px 26px rgba(21, 21, 21, 0.13);
+}
