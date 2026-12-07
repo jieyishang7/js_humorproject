@@ -1646,3 +1646,17 @@ button.b-tile:hover svg {
     margin-bottom: 50px;
   }
 }
+
+/* seven friends on one row, shrinking on narrow screens */
+.b-welcome-faces {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.b-welcome-faces .b-badge {
+  width: clamp(38px, 5vw, 60px) !important;
+  height: clamp(38px, 5vw, 60px) !important;
+}
+.b-welcome-faces .b-badge svg {
+  width: 86%;
+  height: 86%;
+}
