@@ -22,14 +22,9 @@ export function Welcome({ error }: { error?: string }) {
               <br />
               We&apos;ll decide.
             </h1>
-            <p>
-              For anyone new to New York, tired of scrolling reviews, or just not in the mood to choose. Tell us how you feel, and the AI
-              picks three different places: a park, a café, a museum, a late-night bite.
-            </p>
           </div>
           <div className="b-welcome-foot">
             <div className="b-pip">
-              <span className="b-pip-bubble">Leave it to me. I know every corner of this city.</span>
               <Pigeon size={130} className="b-pip-bird" />
             </div>
           </div>
