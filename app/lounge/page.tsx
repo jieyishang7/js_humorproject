@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import { saveStyle } from "./actions";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
 import { tagsForMood } from "@/lib/moods";
-import { MoodHome, MyListTile } from "./MoodHome";
+import { MoodHome } from "./MoodHome";
 
 export const metadata: Metadata = { title: "Discover | Spot Finder" };
 
@@ -75,7 +75,16 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
               );
             })}
             <li>
-              <MyListTile count={waiting} />
+              <Link href="/plan" className="b-recent-item b-recent-list">
+                <IconBadge name="list" size={40} />
+                <span>
+                  <strong>My list</strong>
+                  <span>
+                    {waiting} {waiting === 1 ? "place" : "places"} waiting for you
+                  </span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </li>
           </ul>
         </section>

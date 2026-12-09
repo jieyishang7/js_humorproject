@@ -2749,3 +2749,17 @@ button.b-tile:hover svg {
   height: 36px;
   font-size: 16px;
 }
+
+/* smaller mood tags on results/plan titles */
+.b-mood-tag {
+  padding: 7px 16px;
+  font-size: 18px;
+}
+/* My list in the recent row, same shape as the mood cards */
+.b-recent-list {
+  background: var(--b-gray);
+}
+.b-recent-list > span:last-child {
+  font-size: 18px;
+  font-weight: 700;
+}
