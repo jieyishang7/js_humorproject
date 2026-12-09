@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getIdeaPhotos, getMyRequests } from "@/lib/captions";
-import { iconForType } from "@/components/Icon";
+import { getCaptions, getMyRequests, getPlan, parseSpot } from "@/lib/captions";
+import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
+import { cookies } from "next/headers";
+import { saveStyle } from "./actions";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
 import { tagsForMood } from "@/lib/moods";
-import { MoodHome } from "./MoodHome";
+import { MoodHome, MyListTile } from "./MoodHome";
 
 export const metadata: Metadata = { title: "Discover | Spot Finder" };
 
@@ -28,9 +30,15 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
   if (!user) redirect("/login");
   if (!isProfileComplete(profile)) redirect("/welcome");
 
-  const [mine, photos] = await Promise.all([getMyRequests(user.id, 20), getIdeaPhotos(iconForType)]);
+  const [mine, captions, list, jar] = await Promise.all([getMyRequests(user.id, 20), getCaptions(user.id), getPlan(user.id), cookies()]);
+  const waiting = list.filter((item) => !item.visited_at).length;
+  const style = new Set((jar.get("sf_style")?.value ?? "").split(","));
   // Recent moods: newest 3, without repeats.
   const recent = mine.filter((r, i) => mine.findIndex((m) => m.mood === r.mood) === i).slice(0, 3);
+  const firstSpot = (requestId: number) => {
+    const first = captions.filter((c) => c.request_id === requestId && !c.hidden).sort((a, b) => a.created_at.localeCompare(b.created_at))[0];
+    return first ? parseSpot(first.content) : null;
+  };
   const seed = Math.floor(Math.random() * 100000);
 
   return (
@@ -46,21 +54,56 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           firstName={profile?.first_name ?? "there"}
           seed={seed}
           usual={null}
-          photos={photos}
-          side={
-            recent.length > 0 ? (
-              <p className="b-recent-line">
-                <span>Recent:</span>
-                {recent.map((request) => (
-                  <Link key={request.id} href={`/lounge/r/${request.id}`}>
-                    {shortMood(request.mood)}
-                  </Link>
-                ))}
-              </p>
-            ) : null
-          }
+          side={null}
         />
 
+        <section className="b-section">
+          <h2 className="b-h2">Your recent moods</h2>
+          <ul className="b-recent">
+            {recent.map((request, i) => {
+              const spot = firstSpot(request.id);
+              return (
+                <li key={request.id}>
+                  <Link href={`/lounge/r/${request.id}`} className="b-recent-item" style={{ background: PASTELS[i % PASTELS.length] }}>
+                    <IconBadge name={iconForType(spot?.type)} size={40} />
+                    <span>
+                      <strong>{shortMood(request.mood)}</strong>
+                      {spot && <span>{spot.name}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <MyListTile count={waiting} />
+            </li>
+          </ul>
+        </section>
+
+        <form action={saveStyle} className="b-style">
+          <div>
+            <h2 className="b-h3">My style</h2>
+            <p className="b-sub-sm">Optional. The AI keeps these in mind for every pick.</p>
+          </div>
+          <div className="b-style-chips">
+            {[
+              ["quiet", "Quiet"],
+              ["lively", "Lively"],
+              ["indoor", "Indoor"],
+              ["outdoor", "Outdoor"],
+              ["cheap", "Cheap"],
+              ["splurge", "Treat myself"],
+            ].map(([value, label]) => (
+              <label key={value} className="b-chip">
+                <input type="checkbox" name="style" value={value} defaultChecked={style.has(value)} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+          <button type="submit" className="b-btn b-btn-outline b-btn-sm">
+            Save style
+          </button>
+        </form>
       </div>
     </main>
   );

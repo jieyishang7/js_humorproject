@@ -2722,3 +2722,30 @@ button.b-tile:hover svg {
 .b-tile-photo:hover svg {
   animation: none;
 }
+
+/* idea tiles: big friend in the middle, like the hero card */
+.b-tile-big {
+  justify-content: space-between;
+}
+.b-tile-big-face {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+}
+/* My list as the 4th card in the recent-moods row */
+.b-recent li > .b-tile-gray {
+  min-height: 0;
+  height: 100%;
+  padding: 10px 16px;
+  border-radius: 20px;
+}
+.b-recent li > .b-tile-gray .b-tile-count strong {
+  font-size: 28px;
+}
+.b-recent li > .b-tile-gray .b-round-arrow {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}

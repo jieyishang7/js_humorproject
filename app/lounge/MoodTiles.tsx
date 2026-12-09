@@ -64,16 +64,10 @@ export function MoodTiles({ seed, photos = {} }: { seed: number; usual?: string 
         {tiles.map((t) => {
           const style = GROUP_STYLE[t.group];
           return (
-            <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile b-tile-photo" style={{ background: style.bg }}>
-              {photoFor(t.icon, t.label) ? (
-                <span className="b-tile-img">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoFor(t.icon, t.label)!} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                  <IconBadge name={t.icon} size={44} className="b-tile-img-badge" />
-                </span>
-              ) : (
-                <IconBadge name={t.icon} size={48} />
-              )}
+            <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile b-tile-big" style={{ background: style.bg }}>
+              <span className="b-tile-big-face">
+                <IconBadge name={t.icon} size={92} />
+              </span>
               <span>
                 <span className="b-tile-group" style={{ color: style.ink }}>
                   {t.group.toUpperCase()}
