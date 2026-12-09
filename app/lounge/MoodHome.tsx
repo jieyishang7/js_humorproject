@@ -30,6 +30,11 @@ export function MoodHome({
   const hero = heroFor();
   return (
     <form action={createSpotRequest} className="b-home">
+      {/* Pressing Enter "clicks" the first submit button in the form. This one has no
+          mood value, so Enter in the text box sends what was typed, not the first mood chip. */}
+      <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">
+        Go
+      </button>
       <div className="b-home-top">
         <div>
           <h1 className="b-h1">
