@@ -16,6 +16,7 @@ export function MoodHome({
   side,
   seed,
   usual,
+  photos,
 }: {
   firstName: string;
   side: React.ReactNode;
@@ -23,6 +24,8 @@ export function MoodHome({
   seed: number;
   /** The user's most-asked mood, shown as "Your usual". */
   usual: string | null;
+  /** Past AI photos by place icon, to illustrate the idea tiles. */
+  photos?: Record<string, string[]>;
 }) {
   const hero = heroFor();
   return (
@@ -72,7 +75,7 @@ export function MoodHome({
           </span>
         </button>
 
-        <MoodTiles seed={seed} usual={usual} />
+        <MoodTiles seed={seed} usual={usual} photos={photos} />
       </div>
 
       <PendingOverlay steps={["Reading your mood…", "Picking 3 different places…", "Checking travel times…", "Writing why you'll love them…", "Almost there…"]} />

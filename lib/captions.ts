@@ -285,3 +285,27 @@ export async function getEveningPlan(id: number): Promise<EveningPlan | null> {
     .maybeSingle();
   return (data as EveningPlan | null) ?? null;
 }
+
+/**
+ * Photos the AI already made for past picks, grouped by the friend icon of the
+ * place type (park, cafe, museum...). Used to illustrate the idea tiles for free.
+ */
+export async function getIdeaPhotos(iconOf: (type: string | undefined) => string): Promise<Record<string, string[]>> {
+  const supabase = await createClient();
+  const { data: images } = await supabase
+    .from("spot_images")
+    .select("caption_id, image_url, photo_kind")
+    .in("photo_kind", ["dish", "scene"])
+    .order("created_datetime_utc", { ascending: false })
+    .limit(400);
+  const rows = (images ?? []) as { caption_id: number; image_url: string; photo_kind: string }[];
+  if (!rows.length) return {};
+  const { data: caps } = await supabase.from("captions").select("id, content").in("id", rows.map((r) => r.caption_id));
+  const typeOf = new Map(((caps ?? []) as { id: number; content: string }[]).map((c) => [c.id, parseSpot(c.content)?.type]));
+  const out: Record<string, string[]> = {};
+  for (const row of rows) {
+    const icon = iconOf(typeOf.get(row.caption_id));
+    (out[icon] ??= []).push(row.image_url);
+  }
+  return out;
+}

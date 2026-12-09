@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyRequests } from "@/lib/captions";
+import { getIdeaPhotos, getMyRequests } from "@/lib/captions";
+import { iconForType } from "@/components/Icon";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
 import { tagsForMood } from "@/lib/moods";
 import { MoodHome } from "./MoodHome";
@@ -27,7 +28,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
   if (!user) redirect("/login");
   if (!isProfileComplete(profile)) redirect("/welcome");
 
-  const mine = await getMyRequests(user.id, 20);
+  const [mine, photos] = await Promise.all([getMyRequests(user.id, 20), getIdeaPhotos(iconForType)]);
   // Recent moods: newest 3, without repeats.
   const recent = mine.filter((r, i) => mine.findIndex((m) => m.mood === r.mood) === i).slice(0, 3);
   const seed = Math.floor(Math.random() * 100000);
@@ -45,6 +46,7 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           firstName={profile?.first_name ?? "there"}
           seed={seed}
           usual={null}
+          photos={photos}
           side={
             recent.length > 0 ? (
               <p className="b-recent-line">

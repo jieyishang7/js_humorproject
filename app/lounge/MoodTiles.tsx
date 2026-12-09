@@ -20,7 +20,7 @@ function shuffled<T>(items: T[], seed: number) {
 }
 
 /** Mood tiles from a big pool: filter by group, or shuffle for new ideas. Each tile submits the form. */
-export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
+export function MoodTiles({ seed, photos = {} }: { seed: number; usual?: string | null; photos?: Record<string, string[]> }) {
   const group: MoodGroup | "All" = "All";
   const [round, setRound] = useState(0);
 
@@ -42,6 +42,15 @@ export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
     return picked;
   }, [group, round, seed]);
 
+  // A past AI photo of the same kind of place (stable per idea, so it doesn't flicker).
+  const photoFor = (icon: string, label: string) => {
+    const list = photos[icon];
+    if (!list?.length) return null;
+    let h = 0;
+    for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return list[h % list.length];
+  };
+
   return (
     <div className="b-tiles-wrap">
       <div className="b-tiles-bar">
@@ -55,8 +64,16 @@ export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
         {tiles.map((t) => {
           const style = GROUP_STYLE[t.group];
           return (
-            <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile" style={{ background: style.bg }}>
-              <IconBadge name={t.icon} size={48} />
+            <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile b-tile-photo" style={{ background: style.bg }}>
+              {photoFor(t.icon, t.label) ? (
+                <span className="b-tile-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoFor(t.icon, t.label)!} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <IconBadge name={t.icon} size={44} className="b-tile-img-badge" />
+                </span>
+              ) : (
+                <IconBadge name={t.icon} size={48} />
+              )}
               <span>
                 <span className="b-tile-group" style={{ color: style.ink }}>
                   {t.group.toUpperCase()}
