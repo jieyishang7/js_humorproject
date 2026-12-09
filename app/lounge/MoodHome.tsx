@@ -1,17 +1,10 @@
 import Link from "next/link";
-import { IconBadge, type IconName } from "@/components/Icon";
+import { IconBadge } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
-import { heroFor } from "@/lib/moods";
+import { FEELINGS, heroFor } from "@/lib/moods";
 import { createSpotRequest } from "./actions";
 import { MoodTiles } from "./MoodTiles";
 
-const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] = [
-  { label: "Tired", icon: "moon", fill: "#E5CCF4", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
-  { label: "Chill", icon: "cafe", fill: "#D3E6F6", mood: "Chill and slow, nothing planned, just wander a bit" },
-  { label: "Happy", icon: "sun", fill: "#F9E7A6", mood: "In a great mood: something fun and a little special" },
-  { label: "Curious", icon: "compass", fill: "#E3F3A0", mood: "Curious: show me a part of NYC I haven't seen" },
-  { label: "Social", icon: "users", fill: "#F7D4E3", mood: "Feeling social: somewhere fun to go with friends" },
-];
 
 
 /**
@@ -43,6 +36,7 @@ export function MoodHome({
             </svg>
           </h1>
           <p className="b-sub">Tap a mood, tap an idea, or just tell us. We&apos;ll pick three different places.</p>
+          {side}
           <div className="b-feelings-row b-feelings-inline" aria-label="How are you feeling?">
             <span className="b-feelings-q">Feeling</span>
             {FEELINGS.map((f) => (
@@ -62,7 +56,7 @@ export function MoodHome({
       </div>
 
 
-      <div className="b-home-grid">
+      <div className="b-home-grid b-home-simple">
         <button type="submit" name="mood" value={hero.mood} className="b-tile b-tile-hero">
           <span className="b-tile-head">
             <span className="b-pill b-pill-white b-pill-line">{hero.when} · pick for you</span>
@@ -79,8 +73,6 @@ export function MoodHome({
         </button>
 
         <MoodTiles seed={seed} usual={usual} />
-
-        <div className="b-home-side">{side}</div>
       </div>
 
       <PendingOverlay steps={["Reading your mood…", "Picking 3 different places…", "Checking travel times…", "Writing why you'll love them…", "Almost there…"]} />

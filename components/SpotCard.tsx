@@ -77,7 +77,10 @@ export function SpotCard({ caption, index, signedIn, saved, swappable = false, c
               {spot.name}
               {spot.price && <span className="b-price">{spot.price}</span>}
             </h3>
-            <p className="b-spot-area">{spot.area}</p>
+            <p className="b-spot-area">
+              {spot.area}
+              {spot.cross && <span className="b-cross"> · near {spot.cross}</span>}
+            </p>
           </div>
         </div>
 

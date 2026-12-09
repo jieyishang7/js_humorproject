@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { IconBadge } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
+import { MoodTitle } from "@/components/MoodTags";
 import { SpotCard } from "@/components/SpotCard";
-import { getCaptions, getSavedIds, getSpotRequest, parseSpot } from "@/lib/captions";
+import { getCaptions, getSavedIds, getSpotRequest } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
-import { moreSpots, planEvening, suggestAnotherSpot } from "../../actions";
+import { moreSpots, planEvening } from "../../actions";
 
 export const metadata: Metadata = { title: "Your picks | Spot Finder" };
 // Swapping or planning waits for the AI; give it room.
@@ -31,7 +32,6 @@ export default async function ResultsPage({
   // Keep the AI's order (oldest first) so swapped-in picks land at the end.
   const spots = captions.filter((c) => !c.hidden).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const isMine = request.author_id === user.id;
-  const types = [...new Set(spots.map((c) => parseSpot(c.content)?.type).filter(Boolean))];
 
   return (
     <main className="b-page">
@@ -41,16 +41,12 @@ export default async function ResultsPage({
             <Link href="/lounge" className="b-back">
               ← Moods
             </Link>
-            <h1 className="b-h1">{request.mood}</h1>
-            <div className="b-chips">
-              <span className="b-pill b-pill-gray">{spots.length} picks</span>
-              {types.map((t) => (
-                <span key={t} className="b-pill b-pill-gray">
-                  {t}
-                </span>
-              ))}
-              {!isMine && <span className="b-pill b-pill-pink">From someone else</span>}
-            </div>
+            <MoodTitle mood={request.mood} />
+            {!isMine && (
+              <div className="b-chips">
+                <span className="b-pill b-pill-pink">From someone else</span>
+              </div>
+            )}
           </div>
           <p className="b-sub b-results-tip">
             {isMine ? "Not into one? Tap ✕ and the AI swaps just that one." : "♥ the ones you like, or save them to your list."}
@@ -76,15 +72,11 @@ export default async function ResultsPage({
           </div>
         )}
 
-        <div className="b-results-foot">
-          <form action={planEvening} className="b-make-plan">
-            <span className="b-sticker">New</span>
-            <input type="hidden" name="request_id" value={request.id} />
-            <div>
-              <p className="b-tile-group">MAKE IT A PLAN</p>
-              <h2>Plan my outing</h2>
-              <p>Any time of day: the AI turns these into 2–3 nearby stops, in order, with times and the walk in between.</p>
-            </div>
+        <form action={planEvening} className="b-plan-cta">
+          <input type="hidden" name="request_id" value={request.id} />
+          <div className="b-plan-cta-text">
+            <h2>Like these? Make it a plan.</h2>
+            <p>The AI puts 2–3 nearby stops in order, with times and the walk in between.</p>
             <fieldset className="b-when">
               <legend className="sr-only">When?</legend>
               {[
@@ -99,39 +91,26 @@ export default async function ResultsPage({
                 </label>
               ))}
             </fieldset>
-            <button type="submit" className="b-btn b-btn-dark">
-              Plan it →
-            </button>
-            <PendingOverlay steps={["Looking at your picks…", "Finding stops close together…", "Working out the timing…", "Adding the walks in between…", "Almost there…"]} />
-          </form>
+          </div>
+          <button type="submit" className="b-btn b-btn-dark b-plan-cta-btn">
+            Plan it →
+          </button>
+          <PendingOverlay steps={["Looking at your picks…", "Finding stops close together…", "Working out the timing…", "Adding the walks in between…", "Almost there…"]} />
+        </form>
 
-          <section className="b-not-feeling">
-            <div>
-              <h2>Not feeling it?</h2>
-              <p>Get three completely new places for the same mood, or start over.</p>
-            </div>
-            <div className="b-not-feeling-actions">
-              <form action={moreSpots}>
-                <input type="hidden" name="request_id" value={request.id} />
-                <button type="submit" className="b-btn b-btn-lime">
-                  Show me 3 new
-                </button>
-                <PendingOverlay steps={["Skipping these ones…", "Picking 3 new places…", "Checking travel times…", "Almost there…"]} />
-              </form>
-              {isMine && (
-                <form action={suggestAnotherSpot}>
-                  <input type="hidden" name="request_id" value={request.id} />
-                  <button type="submit" className="b-btn b-btn-ghost-dark">
-                    ＋ One more pick
-                  </button>
-                  <PendingOverlay steps={["Finding one more…", "Writing why it fits…", "Almost there…"]} />
-                </form>
-              )}
-              <Link href="/lounge" className="b-btn b-btn-ghost-dark">
-                Change mood
-              </Link>
-            </div>
-          </section>
+        <div className="b-not-feeling-line">
+          <span>Not feeling it?</span>
+          <form action={moreSpots}>
+            <input type="hidden" name="request_id" value={request.id} />
+            <button type="submit" className="b-link-btn b-link-btn-ink">
+              Show me 3 new
+            </button>
+            <PendingOverlay steps={["Skipping these ones…", "Picking 3 new places…", "Almost there…"]} />
+          </form>
+          <span aria-hidden="true">·</span>
+          <Link href="/lounge" className="b-link-btn b-link-btn-ink">
+            Change mood
+          </Link>
         </div>
       </div>
     </main>

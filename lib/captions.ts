@@ -129,6 +129,8 @@ export type Spot = {
   best?: string;
   highlight?: string;
   kind?: "food" | "see";
+  /** Nearest cross streets, e.g. "34th St & 5th Ave". */
+  cross?: string;
 };
 
 /** One mood request, if the user can see it. */
@@ -245,9 +247,11 @@ export type PlanStop = {
   type: string;
   what: string;
   price?: string;
+  /** Nearest cross streets, e.g. "34th St & 5th Ave". */
+  cross?: string;
   travel_next?: string;
   /** Backup places for this slot, so ✕ Swap stop is instant. */
-  alternates?: { name: string; area: string; type: string; what: string; price?: string }[];
+  alternates?: { name: string; area: string; type: string; what: string; price?: string; cross?: string }[];
 };
 export type EveningPlan = {
   id: number;

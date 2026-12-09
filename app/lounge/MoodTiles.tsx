@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { IconBadge } from "@/components/Icon";
 import { GROUP_STYLE, MOOD_IDEAS, type MoodGroup } from "@/lib/moods";
 
-const GROUPS: (MoodGroup | "All")[] = ["All", "Unwind", "Explore", "With people", "Eat & drink", "Weather"];
+const COUNT = 3;
+
 
 /** Small seeded shuffle, so the server render and the browser agree on the first pick. */
 function shuffled<T>(items: T[], seed: number) {
@@ -20,7 +21,7 @@ function shuffled<T>(items: T[], seed: number) {
 
 /** Mood tiles from a big pool: filter by group, or shuffle for new ideas. Each tile submits the form. */
 export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
-  const [group, setGroup] = useState<MoodGroup | "All">("All");
+  const group: MoodGroup | "All" = "All";
   const [round, setRound] = useState(0);
 
   const tiles = useMemo(() => {
@@ -29,13 +30,13 @@ export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
     const picked: typeof pool = [];
     const icons = new Set<string>();
     for (const idea of shuffled(pool, seed + round * 7919)) {
-      if (picked.length === 6) break;
+      if (picked.length === COUNT) break;
       if (icons.has(idea.icon)) continue;
       icons.add(idea.icon);
       picked.push(idea);
     }
     for (const idea of shuffled(pool, seed + round * 7919)) {
-      if (picked.length === 6) break;
+      if (picked.length === COUNT) break;
       if (!picked.includes(idea)) picked.push(idea);
     }
     return picked;
@@ -44,16 +45,10 @@ export function MoodTiles({ seed }: { seed: number; usual?: string | null }) {
   return (
     <div className="b-tiles-wrap">
       <div className="b-tiles-bar">
-        <div className="b-groups" role="tablist" aria-label="Mood groups">
-          {GROUPS.map((g) => (
-            <button key={g} type="button" role="tab" aria-selected={group === g} className="b-group" onClick={() => setGroup(g)}>
-              {g}
-            </button>
-          ))}
-          <button type="button" className="b-group b-shuffle" onClick={() => setRound((r) => r + 1)} aria-label="Shuffle ideas">
-            ↻ Shuffle
-          </button>
-        </div>
+        <span className="b-tiles-q">Or try an idea</span>
+        <button type="button" className="b-group b-shuffle" onClick={() => setRound((r) => r + 1)} aria-label="Shuffle ideas">
+          ↻ Shuffle
+        </button>
       </div>
 
       <div className="b-tiles">

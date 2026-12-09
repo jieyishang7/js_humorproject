@@ -134,7 +134,7 @@ type About = { current_area: string | null; favorite_spot: string | null; style?
 function formatNote(count: number, avoidTypes: string[] = [], origin = "Midtown Manhattan") {
   return [
     `FORMAT (required): reply with JSON only, an array of exactly ${count} object(s) with keys`,
-    '"name" (real place name), "area" (neighborhood),',
+    '"name" (real place name), "area" (neighborhood), "cross" (nearest cross streets, e.g. "34th St & 5th Ave"),',
     '"why" (one warm, short sentence, max 18 words, spoken to the person: why it fits their mood),',
     '"price" (one of "Free", "$", "$$", "$$$"),',
     '"type" (1-2 words, e.g. Cafe, Park, Museum, Bookstore, Restaurant, Bar, Market, Viewpoint, Gallery, Activity),',
@@ -185,6 +185,7 @@ function parseSpots(text: string): Spot[] {
         best: short(s.best, 40),
         highlight: short(s.highlight, 60),
         kind: s.kind === "food" || s.kind === "see" ? s.kind : undefined,
+        cross: short(s.cross, 50),
       }));
   } catch {
     return [];
@@ -827,7 +828,7 @@ function planPrompt(mood: string, picks: Spot[], when: string, about: string, ke
       ? `Here is the current plan: ${JSON.stringify(keep)}. Replace ONLY stop number ${replaceIndex + 1} ("${keep[replaceIndex]?.name}") with a different real place of a different kind that still fits the mood and is close to the stops before and after it. Keep the other stops exactly as they are, and update times and travel so they still flow.`
       : `Earlier the AI suggested: ${list}. Build a route of 3 stops (2 is fine if it flows better) that are close to each other, so they can walk or take one short subway ride between them. Use at least one of the suggested places, and add real nearby places for the rest. Use different kinds of places (for example a park, then a cafe, then dinner).`,
     "Order the stops so the outing flows (outdoor while it's light, food at meal times, check places are open then). Give realistic start times.",
-    'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop), "alternates": [2 other real places close by that could replace this stop at the same time, of a different kind, each {"name", "area", "type", "what", "price"}]}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
+    'Reply with JSON only: {"title": short friendly title (max 6 words), "stops": [{"time": "4:30 PM", "name": real place name, "area": neighborhood, "cross": nearest cross streets e.g. "34th St & 5th Ave", "type": 1-2 words, "what": one sentence on what to do there (max 18 words), "price": "Free"|"$"|"$$"|"$$$", "travel_next": how to get to the next stop, e.g. "Walk 12 min" (empty for the last stop), "alternates": [2 other real places close by that could replace this stop at the same time, of a different kind, each {"name", "area", "cross", "type", "what", "price"}]}], "summary": {"time": total time e.g. "3 hrs", "spend": rough cost per person e.g. "~$20", "travel": e.g. "Mostly walking"}}',
   ]
     .filter(Boolean)
     .join(" ");
@@ -841,6 +842,7 @@ function parseAlternates(value: unknown) {
     .map((a: Record<string, unknown>) => ({
       name: String(a.name).slice(0, 80),
       area: short(a.area, 60) ?? "",
+      cross: short(a.cross, 50),
       type: short(a.type, 24) ?? "Stop",
       what: short(a.what, 200) ?? "",
       price: short(a.price, 6),
@@ -858,7 +860,7 @@ function oneStopPrompt(mood: string, stops: PlanStop[], index: number) {
     after ? `The stop after is ${after.name} in ${after.area}.` : "",
     `Avoid: ${stops.map((s) => s.name).join("; ")}.`,
     "Pick one real, open place of a different kind, close to the neighbouring stops.",
-    'Reply with JSON only: {"name", "area", "type" (1-2 words), "what" (one sentence, max 18 words), "price" ("Free"|"$"|"$$"|"$$$")}',
+    'Reply with JSON only: {"name", "area", "cross" (nearest cross streets, e.g. "34th St & 5th Ave"), "type" (1-2 words), "what" (one sentence, max 18 words), "price" ("Free"|"$"|"$$"|"$$$")}',
   ]
     .filter(Boolean)
     .join(" ");
@@ -875,6 +877,7 @@ function parsePlan(text: string | null): PlanAnswer | null {
         time: short(s.time, 12) ?? "",
         name: String(s.name).slice(0, 80),
         area: short(s.area, 60) ?? "",
+        cross: short(s.cross, 50),
         type: short(s.type, 24) ?? "Stop",
         what: short(s.what, 200) ?? "",
         price: short(s.price, 6),
@@ -954,7 +957,7 @@ export async function swapPlanStop(formData: FormData) {
   if (backup) {
     const { alternates: _drop, ...old } = current;
     void _drop;
-    next = { ...backup, time: current.time, travel_next: current.travel_next, alternates: [...rest, { name: old.name, area: old.area, type: old.type, what: old.what, price: old.price }] };
+    next = { ...backup, time: current.time, travel_next: current.travel_next, alternates: [...rest, { name: old.name, area: old.area, cross: old.cross, type: old.type, what: old.what, price: old.price }] };
   } else {
     // Older plans have no backups: ask for just one new stop.
     const { data: request } = plan.request_id
@@ -1043,7 +1046,7 @@ export async function editPlan(formData: FormData) {
     if (fromList) {
       const { data: caption } = await supabase.from("captions").select("content").eq("id", Number(fromList)).maybeSingle();
       const spot = caption ? parseSpots(caption.content)[0] : undefined;
-      if (spot) stop = { time: "", name: spot.name, area: spot.area, type: spot.type ?? "Stop", what: spot.why, price: spot.price };
+      if (spot) stop = { time: "", name: spot.name, area: spot.area, cross: spot.cross, type: spot.type ?? "Stop", what: spot.why, price: spot.price };
     } else {
       const name = String(formData.get("name") ?? "").trim().slice(0, 80);
       const area = String(formData.get("area") ?? "").trim().slice(0, 60);

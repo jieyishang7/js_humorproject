@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { deleteEveningPlan, editPlan, replan, swapPlanStop } from "@/app/lounge/actions";
 import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { PendingOverlay, SubmitButton } from "@/components/PendingOverlay";
-import { getEveningPlan, getPlan, mapsLink, parseSpot } from "@/lib/captions";
+import { getEveningPlan, getPlan, getSpotRequest, mapsLink, parseSpot } from "@/lib/captions";
+import { MoodTags } from "@/components/MoodTags";
 import { getCurrentUser } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Your plan | Spot Finder" };
@@ -30,6 +31,7 @@ export default async function EveningPlanPage({
   if (!user) redirect("/login");
   const plan = await getEveningPlan(Number(id));
   if (!plan) notFound();
+  const mood = plan.request_id ? (await getSpotRequest(plan.request_id))?.mood ?? null : null;
   // "Want to go" places from My list, to add into the plan.
   const saved = (await getPlan(user.id))
     .filter((item) => !item.visited_at)
@@ -51,6 +53,7 @@ export default async function EveningPlanPage({
               ← Plans
             </Link>
             <h1 className="b-h1">{plan.title}</h1>
+            {mood && <MoodTags mood={mood} />}
             <p className="b-sub">Saved to your plans. Swap any stop you don&apos;t like.</p>
           </div>
         </div>
@@ -77,23 +80,26 @@ export default async function EveningPlanPage({
                       {stop.name}
                       {stop.price && <span className="b-price">{stop.price}</span>}
                     </h2>
-                    <p className="b-spot-area">{stop.area}</p>
+                    <p className="b-spot-area">
+                      {stop.area}
+                      {stop.cross && <span className="b-cross"> · near {stop.cross}</span>}
+                    </p>
                     <p>{stop.what}</p>
                   </div>
                   <div className="b-stop-actions">
-                    <a className="b-link" href={mapsLink(stop)} target="_blank" rel="noopener noreferrer">
-                      Maps ↗
-                    </a>
-                    <form action={swapPlanStop}>
-                      <input type="hidden" name="plan_id" value={plan.id} />
-                      <input type="hidden" name="index" value={i} />
-                      <SubmitButton className="b-btn b-btn-outline b-btn-sm" busy="Swapping…">
-                        ✕ Swap stop
-                      </SubmitButton>
-                      <PendingOverlay steps={["Swapping this stop…", "Finding something close by…", "Fixing the timing…"]} />
-                    </form>
+                    <div className="b-stop-buttons">
+                      <form action={swapPlanStop}>
+                        <input type="hidden" name="plan_id" value={plan.id} />
+                        <input type="hidden" name="index" value={i} />
+                        <SubmitButton className="b-btn b-btn-outline b-btn-sm" busy="Swapping…">
+                          ↻ Swap
+                        </SubmitButton>
+                        <PendingOverlay steps={["Swapping this stop…", "Finding something close by…", "Fixing the timing…"]} />
+                      </form>
+                      {plan.stops.length > 1 && <EditButton planId={plan.id} index={i} op="remove" label="✕ Remove" />}
+                    </div>
                     <details className="b-edit">
-                      <summary>Edit</summary>
+                      <summary>Change time</summary>
                       <div className="b-edit-menu">
                         <form action={editPlan} className="b-edit-time">
                           <input type="hidden" name="plan_id" value={plan.id} />
@@ -103,15 +109,15 @@ export default async function EveningPlanPage({
                             <span className="sr-only">Time</span>
                             <input name="time" defaultValue={stop.time} maxLength={12} />
                           </label>
-                          <button type="submit" className="b-btn b-btn-dark b-btn-sm">Set time</button>
+                          <button type="submit" className="b-btn b-btn-dark b-btn-sm">
+                            Save
+                          </button>
                         </form>
-                        <div className="b-edit-row">
-                          {i > 0 && <EditButton planId={plan.id} index={i} op="up" label="↑ Earlier" />}
-                          {i < plan.stops.length - 1 && <EditButton planId={plan.id} index={i} op="down" label="↓ Later" />}
-                          {plan.stops.length > 1 && <EditButton planId={plan.id} index={i} op="remove" label="Remove" />}
-                        </div>
                       </div>
                     </details>
+                    <a className="b-link" href={mapsLink(stop)} target="_blank" rel="noopener noreferrer">
+                      Maps ↗
+                    </a>
                   </div>
                 </div>
                 {i < plan.stops.length - 1 && <p className="b-travel">{stop.travel_next || "Check the route in Maps"}</p>}

@@ -2527,3 +2527,152 @@ button.b-tile:hover svg {
   color: #ff9d9d;
   text-decoration: underline;
 }
+
+/* ---------- Dec 9 feedback round ---------- */
+/* simpler home: hero + 3 ideas, recent moods as one quiet line */
+.b-home-simple {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2.4fr);
+}
+.b-home-simple .b-tile-hero {
+  min-height: 300px;
+}
+.b-home-simple .b-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.b-home-simple .b-tiles .b-tile {
+  min-height: 0;
+  height: 100%;
+}
+.b-tiles-bar {
+  justify-content: flex-start;
+}
+.b-tiles-q {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--b-muted);
+}
+.b-recent-line {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 14px;
+  color: var(--b-muted);
+}
+.b-recent-line span {
+  font-weight: 600;
+}
+.b-recent-line a {
+  color: var(--b-ink);
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .b-home-simple {
+    grid-template-columns: 1fr;
+  }
+  .b-home-simple .b-tile-hero {
+    min-height: 220px;
+  }
+}
+@media (max-width: 640px) {
+  .b-home-simple .b-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* mood as cute tags */
+.b-mood-tags {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.b-mood-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--b-ink);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.b-mood-tags-sm {
+  margin-top: 10px;
+}
+.b-mood-tags-sm .b-mood-tag {
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+/* cross streets */
+.b-cross {
+  color: var(--b-muted);
+}
+
+/* Plan it: the focus of the bottom of the results page */
+.b-plan-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+  flex-wrap: wrap;
+  padding: 26px 28px;
+  border-radius: 30px;
+  background: var(--b-lime);
+  border: 2px solid var(--b-ink);
+}
+.b-plan-cta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 380px;
+}
+.b-plan-cta h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+.b-plan-cta p {
+  margin: 0;
+  font-size: 16px;
+}
+.b-plan-cta-btn {
+  height: 64px;
+  padding: 0 40px;
+  font-size: 20px;
+}
+.b-not-feeling-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--b-muted);
+}
+.b-not-feeling-line form {
+  display: inline;
+}
+.b-link-btn-ink {
+  color: var(--b-ink);
+  text-decoration: underline;
+  font-size: 15px;
+}
+
+/* plan stop: swap + remove together, "Change time" link, maps */
+.b-stop-buttons {
+  display: flex;
+  gap: 6px;
+}
+.b-stop-actions {
+  align-items: flex-end;
+}
+
+/* profile: My style next to the form */
+@media (min-width: 901px) {
+  .b-style-card {
+    grid-column: 2;
+  }
+}

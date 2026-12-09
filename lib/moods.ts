@@ -145,3 +145,42 @@ export function heroFor(now = new Date()): HeroIdea {
     return { when: "This evening", group: "With people", title: "An easy evening out", sub: "Dinner nearby, then somewhere fun.", icon: "food", mood: "An easy evening out: good dinner nearby, then somewhere fun" };
   return { when: "Tonight", group: "Eat & drink", title: "Late-night bites", sub: "Still open, still good.", icon: "pizza", mood: "Late-night food that's still open and actually good" };
 }
+
+/** The five one-tap feelings on the home page. */
+export const FEELINGS: { label: string; icon: IconName; fill: string; mood: string }[] = [
+  { label: "Tired", icon: "moon", fill: "#E5CCF4", mood: "I'm tired: somewhere cozy where I can sit and recharge" },
+  { label: "Chill", icon: "cafe", fill: "#D3E6F6", mood: "Chill and slow, nothing planned, just wander a bit" },
+  { label: "Happy", icon: "sun", fill: "#F9E7A6", mood: "In a great mood: something fun and a little special" },
+  { label: "Curious", icon: "compass", fill: "#E3F3A0", mood: "Curious: show me a part of NYC I haven't seen" },
+  { label: "Social", icon: "users", fill: "#F7D4E3", mood: "Feeling social: somewhere fun to go with friends" },
+];
+
+export type MoodTag = { label: string; bg: string; ink: string };
+
+/**
+ * Short, colored tags for a mood, so result and plan pages show "Feeling tired"
+ * or "Weather · Rainy day" instead of the long prompt text. Typed moods get null.
+ */
+export function tagsForMood(mood: string): MoodTag[] | null {
+  const feeling = FEELINGS.find((f) => f.mood === mood);
+  if (feeling) return [{ label: `Feeling ${feeling.label.toLowerCase()}`, bg: feeling.fill, ink: "#151515" }];
+  const idea = MOOD_IDEAS.find((m) => m.mood === mood);
+  if (idea) {
+    const style = GROUP_STYLE[idea.group];
+    return [
+      { label: idea.group, bg: style.bg, ink: style.ink },
+      { label: idea.label, bg: "#FFFFFF", ink: "#151515" },
+    ];
+  }
+  for (const when of [new Date(2026, 0, 1, 8), new Date(2026, 0, 3, 13), new Date(2026, 0, 1, 14), new Date(2026, 0, 1, 18), new Date(2026, 0, 1, 23)]) {
+    const hero = heroFor(when);
+    if (hero.mood === mood) {
+      const style = GROUP_STYLE[hero.group];
+      return [
+        { label: hero.group, bg: style.bg, ink: style.ink },
+        { label: hero.title, bg: "#FFFFFF", ink: "#151515" },
+      ];
+    }
+  }
+  return null;
+}
