@@ -7,7 +7,7 @@ import { MoodTitle } from "@/components/MoodTags";
 import { SpotCard } from "@/components/SpotCard";
 import { getCaptions, getSavedIds, getSpotRequest } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
-import { moreSpots, planEvening } from "../../actions";
+import { planEvening } from "../../actions";
 
 export const metadata: Metadata = { title: "Your picks | Spot Finder" };
 // Swapping or planning waits for the AI; give it room.
@@ -99,17 +99,8 @@ export default async function ResultsPage({
         </form>
 
         <div className="b-not-feeling-line">
-          <span>Not feeling it?</span>
-          <form action={moreSpots}>
-            <input type="hidden" name="request_id" value={request.id} />
-            <button type="submit" className="b-link-btn b-link-btn-ink">
-              Show me 3 new
-            </button>
-            <PendingOverlay steps={["Skipping these ones…", "Picking 3 new places…", "Almost there…"]} />
-          </form>
-          <span aria-hidden="true">·</span>
           <Link href="/lounge" className="b-link-btn b-link-btn-ink">
-            Change mood
+            Make more plans →
           </Link>
         </div>
       </div>
