@@ -49,7 +49,7 @@ export default async function ResultsPage({
             )}
           </div>
           <p className="b-sub b-results-tip">
-            {isMine ? "Not into one? Tap ✕ and the AI swaps just that one." : "♥ the ones you like, or save them to your list."}
+            {isMine ? "Not into one? Tap ✕ to swap just that one." : "♥ the ones you like, or save them to your list."}
           </p>
         </div>
 

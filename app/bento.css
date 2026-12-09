@@ -2676,3 +2676,12 @@ button.b-tile:hover svg {
     grid-column: 2;
   }
 }
+.b-results-tip {
+  max-width: none;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .b-results-tip {
+    white-space: normal;
+  }
+}
