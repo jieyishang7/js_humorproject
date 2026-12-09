@@ -66,7 +66,7 @@ export function MoodTiles({ seed, photos = {} }: { seed: number; usual?: string 
           return (
             <button key={t.label} type="submit" name="mood" value={t.mood} className="b-tile b-tile-big" style={{ background: style.bg }}>
               <span className="b-tile-big-face">
-                <IconBadge name={t.icon} size={92} />
+                <IconBadge name={t.icon} size={68} />
               </span>
               <span>
                 <span className="b-tile-group" style={{ color: style.ink }}>
