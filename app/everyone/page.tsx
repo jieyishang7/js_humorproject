@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { MoodTags } from "@/components/MoodTags";
 import { SpotCard } from "@/components/SpotCard";
 import { getCaptions, getSavedIds, getSpotRequests } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
@@ -54,7 +55,7 @@ export default async function EveryonePage({ searchParams }: { searchParams: Pro
             <section key={request.id} className="b-everyone">
               <div className="b-everyone-head">
                 <Link href={`/lounge/r/${request.id}`}>
-                  <h2>“{request.mood}”</h2>
+                  <MoodTags mood={request.mood} />
                 </Link>
                 <span className="b-pill b-pill-gray">
                   {request.author_id === user.id ? "You" : "Someone"} · {date(request.created_at)}

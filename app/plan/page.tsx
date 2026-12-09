@@ -7,6 +7,7 @@ import { SurprisePick } from "@/components/SurprisePick";
 import { VisitedButton } from "@/components/VisitedButton";
 import { getPlan, mapsLink, parseSpot } from "@/lib/captions";
 import { getCurrentUser } from "@/lib/profile";
+import { tagsForMood } from "@/lib/moods";
 
 export const metadata: Metadata = { title: "My list | Spot Finder" };
 
@@ -72,7 +73,7 @@ export default async function MyListPage({ searchParams }: { searchParams: Promi
                     <div className="b-list-body">
                       {item.mood && (
                         <Link href={item.request_id ? `/lounge/r/${item.request_id}` : "/lounge"} className="b-from">
-                          FROM “{item.mood}”
+                          FROM “{tagsForMood(item.mood)?.at(-1)?.label ?? item.mood}”
                         </Link>
                       )}
                       <h3>

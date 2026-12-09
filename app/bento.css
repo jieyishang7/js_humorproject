@@ -2763,3 +2763,6 @@ button.b-tile:hover svg {
   font-size: 18px;
   font-weight: 700;
 }
+.b-everyone-head .b-mood-tags-sm {
+  margin-top: 0;
+}
