@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconBadge } from "@/components/Icon";
 import { PendingOverlay } from "@/components/PendingOverlay";
-import { FEELINGS, heroFor } from "@/lib/moods";
+import { heroFor } from "@/lib/moods";
 import { createSpotRequest } from "./actions";
 import { MoodTiles } from "./MoodTiles";
 
@@ -43,16 +43,8 @@ export function MoodHome({
               <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6Z" />
             </svg>
           </h1>
-          <p className="b-sub">Tap a mood, tap an idea, or just tell us. We&apos;ll pick three different places.</p>
+          <p className="b-sub">Tap an idea or just tell us. We&apos;ll pick three different places.</p>
           {side}
-          <div className="b-feelings-row b-feelings-inline" aria-label="How are you feeling?">
-            <span className="b-feelings-q">Feeling</span>
-            {FEELINGS.map((f) => (
-              <button key={f.label} type="submit" name="mood" value={f.mood} className="b-feeling-chip" style={{ background: f.fill }}>
-                {f.label}
-              </button>
-            ))}
-          </div>
         </div>
         <label className="b-search">
           <span className="sr-only">Describe your mood</span>

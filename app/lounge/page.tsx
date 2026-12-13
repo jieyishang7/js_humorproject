@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { getCaptions, getMyRequests, getPlan, parseSpot } from "@/lib/captions";
 import { IconBadge, PASTELS, iconForType } from "@/components/Icon";
 import { cookies } from "next/headers";
-import { saveStyle } from "./actions";
 import { getCurrentUser, isProfileComplete } from "@/lib/profile";
 import { tagsForMood } from "@/lib/moods";
 import { MoodHome } from "./MoodHome";
@@ -32,7 +31,6 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
 
   const [mine, captions, list, jar] = await Promise.all([getMyRequests(user.id, 20), getCaptions(user.id), getPlan(user.id), cookies()]);
   const waiting = list.filter((item) => !item.visited_at).length;
-  const style = new Set((jar.get("sf_style")?.value ?? "").split(","));
   // Recent moods: newest 3, without repeats.
   const recent = mine.filter((r, i) => mine.findIndex((m) => m.mood === r.mood) === i).slice(0, 3);
   const firstSpot = (requestId: number) => {
@@ -89,30 +87,6 @@ export default async function LoungePage({ searchParams }: { searchParams: Promi
           </ul>
         </section>
 
-        <form action={saveStyle} className="b-style">
-          <div>
-            <h2 className="b-h3">My style</h2>
-            <p className="b-sub-sm">Optional. The AI keeps these in mind for every pick.</p>
-          </div>
-          <div className="b-style-chips">
-            {[
-              ["quiet", "Quiet"],
-              ["lively", "Lively"],
-              ["indoor", "Indoor"],
-              ["outdoor", "Outdoor"],
-              ["cheap", "Cheap"],
-              ["splurge", "Treat myself"],
-            ].map(([value, label]) => (
-              <label key={value} className="b-chip">
-                <input type="checkbox" name="style" value={value} defaultChecked={style.has(value)} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-          <button type="submit" className="b-btn b-btn-outline b-btn-sm">
-            Save style
-          </button>
-        </form>
       </div>
     </main>
   );
