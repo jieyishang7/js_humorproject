@@ -43,7 +43,6 @@ export function MoodHome({
               <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6Z" />
             </svg>
           </h1>
-          <p className="b-sub">Tap an idea or just tell us. We&apos;ll pick three different places.</p>
           {side}
         </div>
         <label className="b-search">
